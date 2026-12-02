@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Copy, Mail, MapPin, Phone, Send } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { MagneticWrap } from "./MagneticButton";
@@ -18,8 +28,16 @@ interface FormErrors {
   message?: string;
 }
 
+type SubmitState =
+  | { status: "idle" }
+  | { status: "success"; text: string }
+  | { status: "error"; text: string; mailtoHref: string };
+
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xppdvbar";
+
 /**
- * Contact section with one-click email copy and validated client-side contact form.
+ * Contact section with one-click email copy, clickable mailto link,
+ * and Formspree-backed validated contact form.
  */
 export function ContactSection({ onShowToast }: ContactSectionProps) {
   const { personal } = portfolioData;
@@ -30,10 +48,10 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submittedPreview, setSubmittedPreview] = useState<{
-    name: string;
-    mailtoHref: string;
-  } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitState, setSubmitState] = useState<SubmitState>({
+    status: "idle",
+  });
 
   const handleCopyEmail = async () => {
     try {
@@ -61,8 +79,20 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
     return next;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const buildMailtoHref = () => {
+    const encodedSubject = encodeURIComponent(
+      subject.trim() || `Portfolio Inquiry from ${name.trim() || "Visitor"}`
+    );
+    const encodedBody = encodeURIComponent(
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
+    );
+    return `mailto:${personal.email}?subject=${encodedSubject}&body=${encodedBody}`;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const validationErrors = validate();
     setErrors(validationErrors);
 
@@ -71,24 +101,63 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
       return;
     }
 
-    const encodedSubject = encodeURIComponent(
-      subject.trim() || `Portfolio Inquiry from ${name.trim()}`
-    );
-    const encodedBody = encodeURIComponent(
-      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
-    );
-    const mailtoHref = `mailto:${personal.email}?subject=${encodedSubject}&body=${encodedBody}`;
+    setIsSubmitting(true);
+    setSubmitState({ status: "idle" });
 
-    setSubmittedPreview({
-      name: name.trim(),
-      mailtoHref,
-    });
+    const payloadMessage = subject.trim()
+      ? `Subject: ${subject.trim()}\n\n${message.trim()}`
+      : message.trim();
 
-    onShowToast("Message validated! Ready to send via your email client.");
-    setName("");
-    setEmail("");
-    setSubject("");
-    setMessage("");
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: payloadMessage,
+        }),
+      });
+
+      if (response.ok) {
+        setName("");
+        setEmail("");
+        setSubject("");
+        setMessage("");
+        setSubmitState({
+          status: "success",
+          text: "Message sent! I'll get back to you soon.",
+        });
+        onShowToast("Message sent! I'll get back to you soon.");
+      } else {
+        const mailtoHref = buildMailtoHref();
+        setSubmitState({
+          status: "error",
+          text: "Unable to send via form right now. Please email me directly:",
+          mailtoHref,
+        });
+        onShowToast(
+          "Could not submit form. You can use the direct email link.",
+          "error"
+        );
+      }
+    } catch {
+      const mailtoHref = buildMailtoHref();
+      setSubmitState({
+        status: "error",
+        text: "Network error while sending. Please email me directly:",
+        mailtoHref,
+      });
+      onShowToast(
+        "Network error. Fallback email link is ready below.",
+        "error"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -121,7 +190,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   Reach out directly via email, phone, or developer profiles.
                 </p>
 
-                {/* One-click Copy Email Card */}
+                {/* Clickable Mailto + One-Click Copy Email Card */}
                 <div className="mt-6 rounded-xl border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[linear-gradient(135deg,rgba(var(--accent-primary-rgb),0.12),rgba(var(--accent-secondary-rgb),0.06))] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent-secondary)]">
@@ -134,7 +203,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                       className={[
                         "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-all",
                         copiedEmail
-                          ? "border-[rgba(var(--accent-tertiary-rgb),0.55)] bg-[rgba(var(--accent-tertiary-rgb),0.2)] text-[var(--accent-tertiary)]"
+                          ? "border-emerald-400/55 bg-emerald-400/20 text-emerald-300"
                           : "border-[rgba(var(--accent-primary-rgb),0.4)] bg-black/40 text-[var(--text-primary)] hover:bg-[rgba(var(--accent-primary-rgb),0.18)]",
                       ].join(" ")}
                     >
@@ -153,7 +222,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   </div>
                   <a
                     href={`mailto:${personal.email}`}
-                    className="mt-2 block break-all font-mono text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-secondary)]"
+                    className="mt-2 inline-block break-all font-mono text-sm font-medium text-[var(--text-primary)] underline decoration-[rgba(var(--accent-secondary-rgb),0.45)] underline-offset-4 transition-colors hover:text-[var(--accent-secondary)]"
                   >
                     {personal.email}
                   </a>
@@ -206,7 +275,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
             </SpotlightCard>
           </MotionReveal>
 
-          {/* Interactive Contact Form */}
+          {/* Interactive Formspree Contact Form */}
           <MotionReveal className="lg:col-span-7" delay={0.1}>
             <SpotlightCard className="p-6 sm:p-7">
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -220,15 +289,17 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                     </label>
                     <input
                       id="contact-name"
+                      name="name"
                       type="text"
                       value={name}
+                      disabled={isSubmitting}
                       onChange={(e) => {
                         setName(e.target.value);
                         if (errors.name) setErrors({ ...errors, name: undefined });
                       }}
                       placeholder="Your name"
                       className={[
-                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2",
+                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 disabled:opacity-60",
                         errors.name
                           ? "border-rose-400/60 focus:ring-rose-400/30"
                           : "border-[var(--border-glass)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:ring-[rgba(var(--accent-primary-rgb),0.2)]",
@@ -248,15 +319,17 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                     </label>
                     <input
                       id="contact-email"
+                      name="email"
                       type="email"
                       value={email}
+                      disabled={isSubmitting}
                       onChange={(e) => {
                         setEmail(e.target.value);
                         if (errors.email) setErrors({ ...errors, email: undefined });
                       }}
                       placeholder="you@example.com"
                       className={[
-                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2",
+                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 disabled:opacity-60",
                         errors.email
                           ? "border-rose-400/60 focus:ring-rose-400/30"
                           : "border-[var(--border-glass)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:ring-[rgba(var(--accent-primary-rgb),0.2)]",
@@ -277,11 +350,13 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   </label>
                   <input
                     id="contact-subject"
+                    name="subject"
                     type="text"
                     value={subject}
+                    disabled={isSubmitting}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Internship opportunity / Project collaboration"
-                    className="w-full rounded-xl border border-[var(--border-glass)] bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-primary-rgb),0.2)]"
+                    className="w-full rounded-xl border border-[var(--border-glass)] bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-primary-rgb),0.2)] disabled:opacity-60"
                   />
                 </div>
 
@@ -294,8 +369,10 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   </label>
                   <textarea
                     id="contact-message"
+                    name="message"
                     rows={4}
                     value={message}
+                    disabled={isSubmitting}
                     onChange={(e) => {
                       setMessage(e.target.value);
                       if (errors.message)
@@ -303,7 +380,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                     }}
                     placeholder="Tell me about the role, project, or hackathon..."
                     className={[
-                      "w-full resize-none rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2",
+                      "w-full resize-none rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2 disabled:opacity-60",
                       errors.message
                         ? "border-rose-400/60 focus:ring-rose-400/30"
                         : "border-[var(--border-glass)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:ring-[rgba(var(--accent-primary-rgb),0.2)]",
@@ -317,28 +394,51 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <button
                     type="submit"
-                    className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-[#0A090D] shadow-[0_0_24px_-4px_rgba(var(--accent-primary-rgb),0.5)] transition-transform hover:-translate-y-0.5"
+                    disabled={isSubmitting}
+                    className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-[#0A090D] shadow-[0_0_24px_-4px_rgba(var(--accent-primary-rgb),0.5)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
                   >
-                    <Send className="h-4 w-4" />
-                    <span>Send Message</span>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4" />
+                        <span>Send Message</span>
+                      </>
+                    )}
                   </button>
 
                   <span className="font-mono text-[11px] text-[var(--text-subtle)]">
-                    Client-side validated · No external API dependency
+                    Direct delivery to {personal.email}
                   </span>
                 </div>
 
-                {submittedPreview && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(var(--accent-tertiary-rgb),0.4)] bg-[rgba(var(--accent-tertiary-rgb),0.1)] p-3.5 text-xs text-[var(--text-primary)]">
-                    <span>
-                      Thanks, <strong>{submittedPreview.name}</strong>! Your
-                      message is formatted and ready.
-                    </span>
+                {submitState.status === "success" && (
+                  <div
+                    role="status"
+                    className="mt-3 flex items-center gap-2.5 rounded-xl border border-emerald-400/45 bg-emerald-500/15 p-3.5 text-xs font-medium text-emerald-300"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <span>{submitState.text}</span>
+                  </div>
+                )}
+
+                {submitState.status === "error" && (
+                  <div
+                    role="alert"
+                    className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/45 bg-rose-500/12 p-3.5 text-xs text-rose-200"
+                  >
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                      <span>{submitState.text}</span>
+                    </div>
                     <a
-                      href={submittedPreview.mailtoHref}
-                      className="rounded-lg border border-[rgba(var(--accent-tertiary-rgb),0.45)] bg-[rgba(var(--accent-tertiary-rgb),0.18)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-tertiary)] hover:bg-[rgba(var(--accent-tertiary-rgb),0.28)]"
+                      href={submitState.mailtoHref}
+                      className="rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 font-mono text-[11px] font-semibold text-rose-100 underline underline-offset-2 hover:bg-rose-500/30"
                     >
-                      Open in Email App →
+                      {personal.email} →
                     </a>
                   </div>
                 )}
