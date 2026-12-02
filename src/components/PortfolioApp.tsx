@@ -4,13 +4,17 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { portfolioData, type ProjectItem } from "@/data/portfolio";
+import { PORTFOLIO_THEMES, type ThemeId } from "@/data/themes";
 import { BentoSkillsSection } from "./BentoSkillsSection";
 import { CommandMenuModal } from "./CommandMenuModal";
 import { ContactSection } from "./ContactSection";
 import { FloatingNavbar } from "./FloatingNavbar";
 import { HeroSection } from "./HeroSection";
+import { InteractiveCursor } from "./InteractiveCursor";
+import { ParticleGridCanvas } from "./ParticleGridCanvas";
 import { ProjectsSection } from "./ProjectsSection";
 import { ResumeModal } from "./ResumeModal";
+import { ScrollProgressBar } from "./ScrollProgressBar";
 import { TimelineSection } from "./TimelineSection";
 
 interface ToastState {
@@ -20,10 +24,11 @@ interface ToastState {
 }
 
 /**
- * Root interactive client shell coordinating navigation, skill-to-project highlighting,
- * command palette, resume modal, and toast feedback.
+ * Root interactive client shell coordinating live theme vibes, navigation,
+ * skill-to-project highlighting, command palette, resume modal, and toasts.
  */
 export function PortfolioApp() {
+  const [activeTheme, setActiveTheme] = useState<ThemeId>("solar-ember");
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -32,6 +37,10 @@ export function PortfolioApp() {
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const activeSkill = hoveredSkill ?? selectedSkill;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = activeTheme;
+  }, [activeTheme]);
 
   const matchingProjectCount = useMemo(() => {
     if (!selectedSkill) return 0;
@@ -52,6 +61,17 @@ export function PortfolioApp() {
       }, 3200);
     },
     []
+  );
+
+  const handleChangeTheme = useCallback(
+    (themeId: ThemeId) => {
+      setActiveTheme(themeId);
+      const found = PORTFOLIO_THEMES.find((t) => t.id === themeId);
+      if (found) {
+        showToast(`Theme switched to ${found.name}`);
+      }
+    },
+    [showToast]
   );
 
   const handleCopyEmail = useCallback(async () => {
@@ -76,16 +96,26 @@ export function PortfolioApp() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#09090B] text-zinc-100">
+    <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <ScrollProgressBar />
+      <InteractiveCursor />
+      <ParticleGridCanvas />
+
       {/* Main Portfolio Content (hidden during window.print() via .no-print) */}
-      <div className="no-print bg-engineering-grid relative min-h-screen">
+      <div className="no-print bg-engineering-grid relative z-10 min-h-screen">
         <FloatingNavbar
+          activeTheme={activeTheme}
+          onChangeTheme={handleChangeTheme}
           onOpenCommandMenu={() => setCommandOpen(true)}
           onOpenResume={() => setResumeOpen(true)}
         />
 
         <main>
-          <HeroSection onOpenResume={() => setResumeOpen(true)} />
+          <HeroSection
+            onOpenResume={() => setResumeOpen(true)}
+            onSelectProject={(project) => setActiveProject(project)}
+            onSelectSkill={(skill) => setSelectedSkill(skill)}
+          />
 
           <BentoSkillsSection
             selectedSkill={selectedSkill}
@@ -108,18 +138,18 @@ export function PortfolioApp() {
           <ContactSection onShowToast={showToast} />
         </main>
 
-        <footer className="border-t border-white/[0.08] py-8">
+        <footer className="border-t border-[var(--border-glass)] py-8">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
-            <p className="font-mono text-xs text-zinc-400">
+            <p className="font-mono text-xs text-[var(--text-muted)]">
               {portfolioData.personal.displayName} ·{" "}
               {portfolioData.personal.role}
             </p>
-            <div className="flex items-center gap-4 font-mono text-xs text-zinc-500">
+            <div className="flex items-center gap-4 font-mono text-xs text-[var(--text-subtle)]">
               <span>{portfolioData.personal.location}</span>
               <button
                 type="button"
                 onClick={() => setResumeOpen(true)}
-                className="text-cyan-400 hover:underline"
+                className="text-[var(--accent-primary)] hover:underline"
               >
                 Print / Save Resume PDF
               </button>
@@ -133,6 +163,8 @@ export function PortfolioApp() {
 
       <CommandMenuModal
         open={commandOpen}
+        activeTheme={activeTheme}
+        onChangeTheme={handleChangeTheme}
         onClose={() => setCommandOpen(false)}
         onOpenResume={() => setResumeOpen(true)}
         onSelectProject={(project) => setActiveProject(project)}
@@ -154,14 +186,14 @@ export function PortfolioApp() {
               className={[
                 "flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl backdrop-blur-xl",
                 toast.variant === "error"
-                  ? "border-rose-400/40 bg-rose-950/90 text-rose-100"
-                  : "border-cyan-400/35 bg-[#121215]/95 text-zinc-100",
+                  ? "border-rose-400/45 bg-rose-950/90 text-rose-100"
+                  : "border-[rgba(var(--accent-tertiary-rgb),0.4)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)]",
               ].join(" ")}
             >
               {toast.variant === "error" ? (
                 <AlertCircle className="h-4 w-4 text-rose-400" />
               ) : (
-                <CheckCircle2 className="h-4 w-4 text-cyan-400" />
+                <CheckCircle2 className="h-4 w-4 text-[var(--accent-tertiary)]" />
               )}
               <span>{toast.message}</span>
             </div>

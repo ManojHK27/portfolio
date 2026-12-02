@@ -249,16 +249,16 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.22 }}
-              className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#121215] shadow-2xl"
+              className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border-glass-hover)] bg-[var(--bg-surface)] shadow-2xl"
             >
               {/* Modal Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#121215] px-4 py-3 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] bg-[var(--bg-surface)] px-4 py-3 sm:px-6">
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     Structured Resume Preview
                   </p>
-                  <p className="font-mono text-[11px] text-zinc-400">
-                    Single-page layout · Ready for Print / Save as PDF
+                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                    Single-page white-paper layout · Ready for Print / Save as PDF
                   </p>
                 </div>
 
@@ -266,7 +266,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                   <button
                     type="button"
                     onClick={handlePrint}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5"
+                    className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#0A090D] transition-transform hover:-translate-y-0.5"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     <span>Print / Save as PDF</span>
@@ -275,7 +275,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                     type="button"
                     aria-label="Close resume modal"
                     onClick={onClose}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.1] hover:text-white"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-glass)] bg-white/[0.04] text-[var(--text-secondary)] hover:bg-white/[0.1] hover:text-[var(--text-primary)]"
                   >
                     <X className="h-4 w-4" />
                   </button>

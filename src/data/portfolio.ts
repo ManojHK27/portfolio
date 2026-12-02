@@ -4,6 +4,14 @@ export type ProjectCategory =
   | "Systems/DevOps"
   | "Desktop Utility";
 
+export interface ArchitectureNode {
+  id: string;
+  layer: string;
+  title: string;
+  detail: string;
+  tone: "cyan" | "indigo" | "emerald" | "amber";
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -16,6 +24,7 @@ export interface ProjectItem {
   problem: string;
   solution: string;
   highlights: string[];
+  architecture: ArchitectureNode[];
   githubUrl: string;
   githubLabel: string;
   status: string;
@@ -192,6 +201,36 @@ export const portfolioData = {
         "Handles blocked seats and student allocation across examination halls.",
         "Helps staff generate organized examination seating plans efficiently.",
       ],
+      architecture: [
+        {
+          id: "seat-in",
+          layer: "01 · Input & Rules",
+          title: "Hall & Student Constraints",
+          detail: "Room capacity, USN ranges, semester rules & blocked seats",
+          tone: "cyan",
+        },
+        {
+          id: "seat-api",
+          layer: "02 · API Layer",
+          title: "Spring Boot REST API",
+          detail: "Java service endpoints validating seating requests",
+          tone: "indigo",
+        },
+        {
+          id: "seat-engine",
+          layer: "03 · Allocation Engine",
+          title: "Hall Assignment Logic",
+          detail: "Maps students across halls while skipping blocked seats",
+          tone: "emerald",
+        },
+        {
+          id: "seat-db",
+          layer: "04 · Persistence",
+          title: "H2 Database",
+          detail: "Stores hall layouts and generated examination plans",
+          tone: "amber",
+        },
+      ],
       githubUrl: "https://github.com/ManojHK27",
       githubLabel: "github.com/ManojHK27",
       status: "Academic Project",
@@ -214,6 +253,36 @@ export const portfolioData = {
         "Developed a Python-based tool to automate installation, configuration, and management of external eSim tools.",
         "Implemented dependency checking, tool version checking, and update management.",
         "Included JSON-based configuration and action/error logging for reliable execution tracking.",
+      ],
+      architecture: [
+        {
+          id: "eatm-cfg",
+          layer: "01 · Configuration",
+          title: "JSON Tool Manifest",
+          detail: "Defines external eSim tool specs, versions & sources",
+          tone: "cyan",
+        },
+        {
+          id: "eatm-chk",
+          layer: "02 · Pre-Flight Checks",
+          title: "Dependency & Version Check",
+          detail: "Python checks installed packages and version compatibility",
+          tone: "indigo",
+        },
+        {
+          id: "eatm-mgr",
+          layer: "03 · Automation Core",
+          title: "Installer & Update Manager",
+          detail: "Automates installation, configuration, and tool updates",
+          tone: "emerald",
+        },
+        {
+          id: "eatm-log",
+          layer: "04 · Observability",
+          title: "Action & Error Logger",
+          detail: "Records execution traces for reliable troubleshooting",
+          tone: "amber",
+        },
       ],
       githubUrl: "https://github.com/ManojHK27",
       githubLabel: "github.com/ManojHK27",
@@ -238,6 +307,36 @@ export const portfolioData = {
         "Built end to end with a Flask API backed by a SQL data layer.",
         "Includes an analytics dashboard for structured candidate insights.",
       ],
+      architecture: [
+        {
+          id: "ai-in",
+          layer: "01 · Intake",
+          title: "Role & Candidate Profiles",
+          detail: "Structured role criteria and applicant data",
+          tone: "cyan",
+        },
+        {
+          id: "ai-api",
+          layer: "02 · Backend & ML",
+          title: "Flask API + ML Evaluator",
+          detail: "Python scoring pipeline to evaluate & recommend talent",
+          tone: "indigo",
+        },
+        {
+          id: "ai-db",
+          layer: "03 · Data Layer",
+          title: "SQL Database",
+          detail: "Stores candidate records, evaluations & role mappings",
+          tone: "emerald",
+        },
+        {
+          id: "ai-ui",
+          layer: "04 · Presentation",
+          title: "Analytics Dashboard",
+          detail: "Visualizes candidate rankings and role fit insights",
+          tone: "amber",
+        },
+      ],
       githubUrl: "https://github.com/ManojHK27",
       githubLabel: "github.com/ManojHK27",
       status: "Personal Project",
@@ -261,6 +360,36 @@ export const portfolioData = {
         "Uses Java Servlets for server-side request handling and quiz processing.",
         "Persists quiz results and user data in an H2 Database.",
       ],
+      architecture: [
+        {
+          id: "quiz-ui",
+          layer: "01 · Frontend",
+          title: "HTML & CSS Quiz UI",
+          detail: "Interactive quiz interface for users",
+          tone: "cyan",
+        },
+        {
+          id: "quiz-srv",
+          layer: "02 · Server Layer",
+          title: "Java Servlets",
+          detail: "Handles quiz sessions, scoring & server-side logic",
+          tone: "indigo",
+        },
+        {
+          id: "quiz-ext",
+          layer: "03 · External Feed",
+          title: "Open-Source Trivia API",
+          detail: "Supplies dynamic quiz questions on demand",
+          tone: "emerald",
+        },
+        {
+          id: "quiz-db",
+          layer: "04 · Persistence",
+          title: "H2 Database",
+          detail: "Stores quiz results and user records",
+          tone: "amber",
+        },
+      ],
       githubUrl: "https://github.com/ManojHK27",
       githubLabel: "github.com/ManojHK27",
       status: "Personal Project",
@@ -282,6 +411,36 @@ export const portfolioData = {
       highlights: [
         "Tkinter desktop interface for keyword-based image search and filtering.",
         "Automates bulk image downloading using Python and Requests.",
+      ],
+      architecture: [
+        {
+          id: "img-ui",
+          layer: "01 · Desktop GUI",
+          title: "Tkinter Interface",
+          detail: "Keyword input, filters, and download controls",
+          tone: "cyan",
+        },
+        {
+          id: "img-req",
+          layer: "02 · Query Client",
+          title: "Python Requests Module",
+          detail: "Fetches image results matching keyword queries",
+          tone: "indigo",
+        },
+        {
+          id: "img-flt",
+          layer: "03 · Filter Pipeline",
+          title: "Result Filtering",
+          detail: "Filters image URLs according to user parameters",
+          tone: "emerald",
+        },
+        {
+          id: "img-out",
+          layer: "04 · Storage",
+          title: "Bulk Local Download",
+          detail: "Writes validated images cleanly to local directories",
+          tone: "amber",
+        },
       ],
       githubUrl: "https://github.com/ManojHK27",
       githubLabel: "github.com/ManojHK27",

@@ -40,9 +40,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="solar-ember"
       className={`${inter.variable} ${jetbrainsMono.variable} dark scroll-smooth antialiased`}
     >
-      <body className="min-h-screen bg-[#09090B] font-sans text-zinc-100 selection:bg-cyan-400/25 selection:text-cyan-200">
+      <body className="min-h-screen bg-[var(--bg-canvas)] font-sans text-[var(--text-primary)] selection:bg-[rgba(var(--accent-primary-rgb),0.28)] selection:text-[var(--text-primary)]">
         {children}
       </body>
     </html>

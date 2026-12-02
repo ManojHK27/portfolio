@@ -1,16 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Check,
-  Copy,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-} from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./BrandIcons";
+import { Check, Copy, Mail, MapPin, Phone, Send } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import { GithubIcon, LinkedinIcon } from "./BrandIcons";
+import { MagneticWrap } from "./MagneticButton";
 import { MotionReveal } from "./MotionReveal";
 import { SpotlightCard } from "./SpotlightCard";
 
@@ -102,13 +96,13 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <MotionReveal>
           <div className="mb-10">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-400">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">
               04 / Get In Touch
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Let&apos;s Connect
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-zinc-400">
+            <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">
               Open to software engineering internships, hackathon teams, and
               open-source collaboration.
             </p>
@@ -120,18 +114,18 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
           <MotionReveal className="lg:col-span-5" delay={0.05}>
             <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
               <div>
-                <h3 className="text-lg font-semibold text-zinc-100">
+                <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                   Direct Channels
                 </h3>
-                <p className="mt-1.5 text-sm text-zinc-400">
+                <p className="mt-1.5 text-sm text-[var(--text-muted)]">
                   Reach out directly via email, phone, or developer profiles.
                 </p>
 
                 {/* One-click Copy Email Card */}
-                <div className="mt-6 rounded-xl border border-cyan-400/25 bg-gradient-to-br from-cyan-400/[0.08] to-indigo-500/[0.06] p-4">
+                <div className="mt-6 rounded-xl border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[linear-gradient(135deg,rgba(var(--accent-primary-rgb),0.12),rgba(var(--accent-secondary-rgb),0.06))] p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-cyan-300">
-                      <Mail className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent-secondary)]">
+                      <Mail className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                       Primary Email
                     </span>
                     <button
@@ -140,8 +134,8 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                       className={[
                         "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-all",
                         copiedEmail
-                          ? "border-emerald-400/50 bg-emerald-400/20 text-emerald-200"
-                          : "border-cyan-400/35 bg-black/40 text-cyan-200 hover:bg-cyan-400/15",
+                          ? "border-[rgba(var(--accent-tertiary-rgb),0.55)] bg-[rgba(var(--accent-tertiary-rgb),0.2)] text-[var(--accent-tertiary)]"
+                          : "border-[rgba(var(--accent-primary-rgb),0.4)] bg-black/40 text-[var(--text-primary)] hover:bg-[rgba(var(--accent-primary-rgb),0.18)]",
                       ].join(" ")}
                     >
                       {copiedEmail ? (
@@ -159,7 +153,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   </div>
                   <a
                     href={`mailto:${personal.email}`}
-                    className="mt-2 block break-all font-mono text-sm font-medium text-zinc-100 hover:text-cyan-300"
+                    className="mt-2 block break-all font-mono text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-secondary)]"
                   >
                     {personal.email}
                   </a>
@@ -169,57 +163,58 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                 <div className="mt-4 space-y-3">
                   <a
                     href={`tel:${personal.phone.replace(/\s+/g, "")}`}
-                    className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/30 p-3.5 text-sm text-zinc-300 transition-colors hover:border-white/[0.16] hover:text-white"
+                    className="flex items-center gap-3 rounded-xl border border-[var(--border-glass)] bg-black/30 p-3.5 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-glass-hover)] hover:text-[var(--text-primary)]"
                   >
-                    <Phone className="h-4 w-4 text-indigo-400" />
+                    <Phone className="h-4 w-4 text-[var(--accent-secondary)]" />
                     <span className="font-mono text-xs sm:text-sm">
                       {personal.phone}
                     </span>
                   </a>
 
-                  <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/30 p-3.5 text-sm text-zinc-300">
-                    <MapPin className="h-4 w-4 text-cyan-400" />
+                  <div className="flex items-center gap-3 rounded-xl border border-[var(--border-glass)] bg-black/30 p-3.5 text-sm text-[var(--text-secondary)]">
+                    <MapPin className="h-4 w-4 text-[var(--accent-tertiary)]" />
                     <span>{personal.location}</span>
                   </div>
                 </div>
               </div>
 
               {/* Social Links */}
-              <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-5">
-                <a
-                  href={personal.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-xs font-medium text-zinc-200 transition-colors hover:border-cyan-400/40 hover:text-cyan-200"
-                >
-                  <GithubIcon className="h-4 w-4" />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  href={personal.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-xs font-medium text-zinc-200 transition-colors hover:border-indigo-400/40 hover:text-indigo-200"
-                >
-                  <LinkedinIcon className="h-4 w-4 text-sky-400" />
-                  <span>LinkedIn</span>
-                </a>
+              <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[var(--border-glass)] pt-5">
+                <MagneticWrap className="w-full" strength={0.22}>
+                  <a
+                    href={personal.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-glass)] bg-white/[0.03] px-3 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--accent-secondary)]"
+                  >
+                    <GithubIcon className="h-4 w-4 text-[var(--accent-primary)]" />
+                    <span>GitHub</span>
+                  </a>
+                </MagneticWrap>
+                <MagneticWrap className="w-full" strength={0.22}>
+                  <a
+                    href={personal.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-glass)] bg-white/[0.03] px-3 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-tertiary-rgb),0.45)] hover:text-[var(--accent-tertiary)]"
+                  >
+                    <LinkedinIcon className="h-4 w-4 text-[var(--accent-tertiary)]" />
+                    <span>LinkedIn</span>
+                  </a>
+                </MagneticWrap>
               </div>
             </SpotlightCard>
           </MotionReveal>
 
           {/* Interactive Contact Form */}
           <MotionReveal className="lg:col-span-7" delay={0.1}>
-            <SpotlightCard
-              className="p-6 sm:p-7"
-              spotlightColor="rgba(99, 102, 241, 0.14)"
-            >
+            <SpotlightCard className="p-6 sm:p-7">
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="mb-1.5 block font-mono text-xs text-zinc-300"
+                      className="mb-1.5 block font-mono text-xs text-[var(--text-secondary)]"
                     >
                       Name *
                     </label>
@@ -233,10 +228,10 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                       }}
                       placeholder="Your name"
                       className={[
-                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2",
+                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2",
                         errors.name
                           ? "border-rose-400/60 focus:ring-rose-400/30"
-                          : "border-white/[0.1] focus:border-cyan-400/50 focus:ring-cyan-400/20",
+                          : "border-[var(--border-glass)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:ring-[rgba(var(--accent-primary-rgb),0.2)]",
                       ].join(" ")}
                     />
                     {errors.name && (
@@ -247,7 +242,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="mb-1.5 block font-mono text-xs text-zinc-300"
+                      className="mb-1.5 block font-mono text-xs text-[var(--text-secondary)]"
                     >
                       Email *
                     </label>
@@ -261,10 +256,10 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                       }}
                       placeholder="you@example.com"
                       className={[
-                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2",
+                        "w-full rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2",
                         errors.email
                           ? "border-rose-400/60 focus:ring-rose-400/30"
-                          : "border-white/[0.1] focus:border-cyan-400/50 focus:ring-cyan-400/20",
+                          : "border-[var(--border-glass)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:ring-[rgba(var(--accent-primary-rgb),0.2)]",
                       ].join(" ")}
                     />
                     {errors.email && (
@@ -276,7 +271,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="contact-subject"
-                    className="mb-1.5 block font-mono text-xs text-zinc-300"
+                    className="mb-1.5 block font-mono text-xs text-[var(--text-secondary)]"
                   >
                     Subject
                   </label>
@@ -286,14 +281,14 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Internship opportunity / Project collaboration"
-                    className="w-full rounded-xl border border-white/[0.1] bg-black/40 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-cyan-400/50 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
+                    className="w-full rounded-xl border border-[var(--border-glass)] bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-primary-rgb),0.2)]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="mb-1.5 block font-mono text-xs text-zinc-300"
+                    className="mb-1.5 block font-mono text-xs text-[var(--text-secondary)]"
                   >
                     Message *
                   </label>
@@ -308,10 +303,10 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                     }}
                     placeholder="Tell me about the role, project, or hackathon..."
                     className={[
-                      "w-full resize-none rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2",
+                      "w-full resize-none rounded-xl border bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-2",
                       errors.message
                         ? "border-rose-400/60 focus:ring-rose-400/30"
-                        : "border-white/[0.1] focus:border-cyan-400/50 focus:ring-cyan-400/20",
+                        : "border-[var(--border-glass)] focus:border-[rgba(var(--accent-primary-rgb),0.55)] focus:ring-[rgba(var(--accent-primary-rgb),0.2)]",
                     ].join(" ")}
                   />
                   {errors.message && (
@@ -322,26 +317,26 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5"
+                    className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-[#0A090D] shadow-[0_0_24px_-4px_rgba(var(--accent-primary-rgb),0.5)] transition-transform hover:-translate-y-0.5"
                   >
                     <Send className="h-4 w-4" />
                     <span>Send Message</span>
                   </button>
 
-                  <span className="font-mono text-[11px] text-zinc-500">
+                  <span className="font-mono text-[11px] text-[var(--text-subtle)]">
                     Client-side validated · No external API dependency
                   </span>
                 </div>
 
                 {submittedPreview && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-3.5 text-xs text-emerald-100">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(var(--accent-tertiary-rgb),0.4)] bg-[rgba(var(--accent-tertiary-rgb),0.1)] p-3.5 text-xs text-[var(--text-primary)]">
                     <span>
                       Thanks, <strong>{submittedPreview.name}</strong>! Your
                       message is formatted and ready.
                     </span>
                     <a
                       href={submittedPreview.mailtoHref}
-                      className="rounded-lg border border-emerald-400/40 bg-emerald-400/20 px-3 py-1.5 font-mono text-[11px] font-medium text-emerald-100 hover:bg-emerald-400/30"
+                      className="rounded-lg border border-[rgba(var(--accent-tertiary-rgb),0.45)] bg-[rgba(var(--accent-tertiary-rgb),0.18)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-tertiary)] hover:bg-[rgba(var(--accent-tertiary-rgb),0.28)]"
                     >
                       Open in Email App →
                     </a>

@@ -1,30 +1,78 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
-  Code2,
   FileText,
   GraduationCap,
   MapPin,
-  Sparkles,
-  Terminal,
 } from "lucide-react";
+import { portfolioData, type ProjectItem } from "@/data/portfolio";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
-import { portfolioData } from "@/data/portfolio";
-import { SpotlightCard } from "./SpotlightCard";
+import { DeveloperTerminal } from "./DeveloperTerminal";
+import { MagneticWrap } from "./MagneticButton";
+
+const CYCLING_ROLES = [
+  "Full-Stack Engineer",
+  "AI & RAG Developer",
+  "DevOps & Systems Builder",
+] as const;
 
 interface HeroSectionProps {
   onOpenResume: () => void;
+  onSelectProject: (project: ProjectItem) => void;
+  onSelectSkill: (skill: string) => void;
 }
 
 /**
- * Above-the-fold hero section featuring Manoj HK's resume profile and quick telemetry card.
+ * Above-the-fold hero section featuring animated Coral-Amber & Biolume Mint aurora mesh,
+ * typewriter role cycler, magnetic CTAs, and an interactive developer terminal widget.
  */
-export function HeroSection({ onOpenResume }: HeroSectionProps) {
-  const { personal, education, projects, certifications } = portfolioData;
+export function HeroSection({
+  onOpenResume,
+  onSelectProject,
+  onSelectSkill,
+}: HeroSectionProps) {
+  const { personal, education } = portfolioData;
   const primaryEdu = education[0];
+
+  // Use global viewport scrollY so Framer Motion never depends on a target ref during SSR/hydration
+  const { scrollY } = useScroll();
+  const leftParallaxY = useTransform(scrollY, [0, 720], [0, 34]);
+  const terminalParallaxY = useTransform(scrollY, [0, 720], [0, -28]);
+  const auroraParallaxY = useTransform(scrollY, [0, 720], [0, 64]);
+
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [charCount, setCharCount] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentRole = CYCLING_ROLES[roleIndex];
+
+    const delay = isDeleting
+      ? 35
+      : charCount === currentRole.length
+        ? 1700
+        : 62;
+
+    const timer = window.setTimeout(() => {
+      if (!isDeleting && charCount < currentRole.length) {
+        setCharCount((c) => c + 1);
+      } else if (!isDeleting && charCount === currentRole.length) {
+        setIsDeleting(true);
+      } else if (isDeleting && charCount > 0) {
+        setCharCount((c) => c - 1);
+      } else {
+        setIsDeleting(false);
+        setRoleIndex((idx) => (idx + 1) % CYCLING_ROLES.length);
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [charCount, isDeleting, roleIndex]);
+
+  const typedRole = CYCLING_ROLES[roleIndex].slice(0, charCount);
 
   const scrollToProjects = () => {
     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
@@ -33,179 +81,142 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
   return (
     <section
       id="overview"
-      className="relative scroll-mt-24 pt-28 pb-16 sm:pt-36 sm:pb-24"
+      className="relative scroll-mt-24 overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24"
     >
-      {/* Subtle ambient background glows */}
-      <div
+      {/* Animated Ambient Aurora Mesh: Coral-Amber & Bioluminescent Emerald-Mint */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-cyan-500/12 via-indigo-500/10 to-transparent blur-3xl"
+        style={{
+          y: auroraParallaxY,
+          background:
+            "radial-gradient(circle at 35% 45%, rgba(var(--accent-primary-rgb), 0.22), rgba(var(--accent-secondary-rgb), 0.14) 45%, transparent 75%)",
+        }}
+        className="animate-aurora pointer-events-none absolute -top-28 left-1/2 h-[480px] w-[820px] rounded-full blur-3xl"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={{
+          y: auroraParallaxY,
+          background:
+            "radial-gradient(circle at 50% 50%, rgba(var(--accent-tertiary-rgb), 0.18), rgba(var(--accent-primary-rgb), 0.08) 55%, transparent 80%)",
+        }}
+        className="animate-aurora-secondary pointer-events-none absolute top-20 right-[-8%] h-[360px] w-[460px] rounded-full blur-3xl"
       />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8">
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8">
         {/* Left Column */}
         <motion.div
+          style={{ y: leftParallaxY }}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-7"
         >
-          <div className="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-1.5 font-mono text-xs text-cyan-300">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
+          {/* Live Status (Biolume Mint) + Typewriter Role Cycler (Coral-Amber) */}
+          <div className="mb-5 flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--accent-tertiary-rgb),0.32)] bg-[rgba(var(--accent-tertiary-rgb),0.1)] px-3 py-1 font-mono text-[11px] text-[var(--accent-tertiary)]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-tertiary)] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-tertiary)]" />
+              </span>
+              <span>{personal.availability}</span>
             </span>
-            <span>{personal.availability}</span>
+
+            <span className="inline-flex min-w-[215px] items-center gap-1.5 rounded-full border border-[rgba(var(--accent-primary-rgb),0.36)] bg-[var(--bg-surface)]/95 px-3 py-1 font-mono text-[11px] text-[var(--text-primary)] shadow-[0_0_22px_-8px_rgba(var(--accent-primary-rgb),0.65)]">
+              <span className="text-[var(--accent-primary)]">&gt;</span>
+              <span>{typedRole}</span>
+              <span
+                aria-hidden="true"
+                className="inline-block h-3.5 w-[2px] animate-pulse bg-[var(--accent-secondary)]"
+              />
+            </span>
           </div>
 
-          <h1 className="text-4xl font-bold tracking-tight text-zinc-50 sm:text-5xl lg:text-6xl">
+          <h1 className="brand-gradient-text text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
             {personal.displayName}
           </h1>
-          <p className="mt-3 bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-300 bg-clip-text text-xl font-semibold text-transparent sm:text-2xl">
+          <p className="mt-3 text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
             {personal.role}
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-zinc-400">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-[var(--text-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-cyan-400" />
+              <MapPin className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               {personal.location}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <GraduationCap className="h-3.5 w-3.5 text-indigo-400" />
+              <GraduationCap className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
               {primaryEdu.institution}
             </span>
           </div>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-[17px]">
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[17px]">
             {personal.summary}
           </p>
 
-          {/* Action Buttons */}
+          {/* Magnetic Primary Action Buttons */}
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={scrollToProjects}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-[0_0_25px_-5px_rgba(34,211,238,0.5)] transition-transform hover:-translate-y-0.5"
-            >
-              <span>Explore Projects</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <MagneticWrap>
+              <button
+                type="button"
+                onClick={scrollToProjects}
+                className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-[#0A090D] shadow-[0_0_28px_-4px_rgba(var(--accent-primary-rgb),0.6)] transition-shadow hover:shadow-[0_0_38px_-2px_rgba(var(--accent-secondary-rgb),0.75)]"
+              >
+                <span>Explore Projects</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </MagneticWrap>
 
-            <button
-              type="button"
-              onClick={onOpenResume}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-[#121215] px-4 py-2.5 text-sm font-medium text-zinc-100 transition-colors hover:border-cyan-400/45 hover:bg-white/[0.05]"
-            >
-              <FileText className="h-4 w-4 text-cyan-400" />
-              <span>Interactive Resume</span>
-            </button>
+            <MagneticWrap strength={0.18}>
+              <button
+                type="button"
+                onClick={onOpenResume}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-hover)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-tertiary-rgb),0.55)] hover:bg-[rgba(var(--accent-tertiary-rgb),0.1)]"
+              >
+                <FileText className="h-4 w-4 text-[var(--accent-tertiary)]" />
+                <span>Interactive Resume</span>
+              </button>
+            </MagneticWrap>
 
-            <a
-              href={personal.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#121215] px-4 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/[0.2] hover:text-white"
-            >
-              <GithubIcon className="h-4 w-4" />
-              <span>GitHub</span>
-            </a>
+            <MagneticWrap strength={0.2}>
+              <a
+                href={personal.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--text-primary)]"
+              >
+                <GithubIcon className="h-4 w-4 text-[var(--accent-secondary)]" />
+                <span>GitHub</span>
+              </a>
+            </MagneticWrap>
 
-            <a
-              href={personal.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#121215] px-4 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/[0.2] hover:text-white"
-            >
-              <LinkedinIcon className="h-4 w-4 text-sky-400" />
-              <span>LinkedIn</span>
-            </a>
+            <MagneticWrap strength={0.2}>
+              <a
+                href={personal.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[rgba(var(--accent-tertiary-rgb),0.45)] hover:text-[var(--text-primary)]"
+              >
+                <LinkedinIcon className="h-4 w-4 text-[var(--accent-tertiary)]" />
+                <span>LinkedIn</span>
+              </a>
+            </MagneticWrap>
           </div>
         </motion.div>
 
-        {/* Right Column: Engineering Profile Spec Card */}
+        {/* Right Column: Interactive Mini-Terminal Widget */}
         <motion.div
+          style={{ y: terminalParallaxY }}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-5"
         >
-          <SpotlightCard className="p-6">
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-              <div className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-cyan-400" />
-                <span className="font-mono text-xs font-medium text-zinc-300">
-                  engineer.profile.json
-                </span>
-              </div>
-              <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
-                5th Sem · BIT
-              </span>
-            </div>
-
-            <div className="mt-4 space-y-3 font-mono text-xs">
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-white/[0.06] bg-black/30 p-3">
-                <span className="text-zinc-500">degree</span>
-                <span className="text-right text-zinc-200">
-                  {primaryEdu.degree}
-                </span>
-              </div>
-
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-white/[0.06] bg-black/30 p-3">
-                <span className="text-zinc-500">core_languages</span>
-                <span className="text-right text-cyan-300">
-                  Python, Java, SQL, C
-                </span>
-              </div>
-
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-white/[0.06] bg-black/30 p-3">
-                <span className="text-zinc-500">frameworks_db</span>
-                <span className="text-right text-indigo-300">
-                  Spring Boot, Flask, Servlets, MySQL, H2
-                </span>
-              </div>
-
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-white/[0.06] bg-black/30 p-3">
-                <span className="text-zinc-500">problem_solving</span>
-                <span className="text-right text-zinc-200">
-                  Consistent DSA practice on LeetCode
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-4">
-              <div className="rounded-xl bg-white/[0.02] p-3 text-center">
-                <p className="font-mono text-xl font-bold text-zinc-50">
-                  {projects.length}
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
-                  Projects
-                </p>
-              </div>
-              <div className="rounded-xl bg-white/[0.02] p-3 text-center">
-                <p className="font-mono text-xl font-bold text-cyan-300">
-                  {certifications.length}
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
-                  Certificates
-                </p>
-              </div>
-              <div className="rounded-xl bg-white/[0.02] p-3 text-center">
-                <p className="font-mono text-xl font-bold text-indigo-300">
-                  2028
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] text-zinc-400">
-                  Graduation
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between rounded-xl border border-cyan-400/15 bg-gradient-to-r from-cyan-400/[0.07] to-indigo-500/[0.07] px-3.5 py-2.5 text-xs text-zinc-300">
-              <span className="inline-flex items-center gap-1.5">
-                <Code2 className="h-3.5 w-3.5 text-cyan-400" />
-                <span>Open-Source eSim Internship Task</span>
-              </span>
-              <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-            </div>
-          </SpotlightCard>
+          <DeveloperTerminal
+            onOpenResume={onOpenResume}
+            onSelectProject={onSelectProject}
+            onSelectSkill={onSelectSkill}
+          />
         </motion.div>
       </div>
     </section>
