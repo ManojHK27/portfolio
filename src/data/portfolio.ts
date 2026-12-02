@@ -89,7 +89,7 @@ export const portfolioData = {
     githubHandle: "github.com/ManojHK27",
     linkedin: "https://www.linkedin.com/in/manoj-h-k",
     linkedinHandle: "linkedin.com/in/manoj-h-k",
-    availability: "3rd Year B.E. Student · Open to Internships & Full Time",
+    availability: "3rd Year B.E. ISE Student | Aspiring Software Engineer | Cloud & DevOps Enthusiast | Open to Internships & Hackathons",
     summary:
       "Motivated Information Science and Engineering student with a strong interest in software development and AI technologies, backed by certifications from IBM SkillsBuild, Microsoft & LinkedIn Learning, and Great Learning, plus hands-on exposure to cloud computing and DevOps. Experience building end-to-end applications in Python, Java, and SQL—from an AI-powered talent recommendation platform to automation utilities and full-stack web applications—with consistent practice in data structures and algorithms on LeetCode. Eager to solve real-world problems and contribute effectively in hackathons and engineering teams.",
     careerGoals:
