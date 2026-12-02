@@ -89,7 +89,7 @@ export const portfolioData = {
     githubHandle: "github.com/ManojHK27",
     linkedin: "https://www.linkedin.com/in/manoj-h-k",
     linkedinHandle: "linkedin.com/in/manoj-h-k",
-    availability: "3rd Year B.E. ISE Student | /n"
+    availability: "3rd Year B.E. ISE Student | <break>"
       "Aspiring Software Engineer |"
   " Cloud & DevOps Enthusiast |"
     " Open to Internships & Hackathons",
