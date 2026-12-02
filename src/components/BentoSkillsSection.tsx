@@ -91,56 +91,58 @@ export function BentoSkillsSection({
 
         {/* Asymmetric Bento Grid */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Card 1: Interactive Skills Matrix */}
+          {/* Card 1: Interactive Skills Matrix (tilt disabled on this dense pill container to prevent cursor jitter) */}
           <MotionReveal className="lg:col-span-7" delay={0.05}>
-            <SpotlightCard className="h-full p-6 sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] pb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(var(--accent-primary-rgb),0.35)] bg-[rgba(var(--accent-primary-rgb),0.12)] text-[var(--accent-primary)]">
+            <SpotlightCard className="h-full p-6 sm:p-7" enableTilt={false}>
+              <div className="flex flex-col gap-3 border-b border-[var(--border-glass)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[rgba(var(--accent-primary-rgb),0.35)] bg-[rgba(var(--accent-primary-rgb),0.12)] text-[var(--accent-primary)]">
                     <Cpu className="h-4 w-4" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-base font-semibold text-[var(--text-primary)]">
                       Interactive Skills Matrix
                     </h3>
-                    <p className="font-mono text-xs text-[var(--text-muted)]">
+                    <p className="truncate font-mono text-xs text-[var(--text-muted)]">
                       Select a skill to cross-highlight related projects
                     </p>
                   </div>
                 </div>
 
-                {activeSkill && !selectedSkill && connectedSkills.size > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(var(--accent-secondary-rgb),0.35)] bg-[rgba(var(--accent-secondary-rgb),0.1)] px-3 py-1 font-mono text-[11px] text-[var(--accent-secondary)]">
-                    <Sparkles className="h-3 w-3" />
-                    <span>
-                      {connectedSkills.size} connected stack skill
-                      {connectedSkills.size === 1 ? "" : "s"}
+                {/* Fixed-height status slot so hovering skill pills never shifts vertical layout */}
+                <div className="flex h-7 shrink-0 items-center justify-start sm:justify-end">
+                  {selectedSkill ? (
+                    <div className="flex items-center gap-2">
+                      <a
+                        href="#projects"
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(var(--accent-tertiary-rgb),0.4)] bg-[rgba(var(--accent-tertiary-rgb),0.12)] px-3 py-1 font-mono text-[11px] text-[var(--accent-tertiary)] transition-colors hover:bg-[rgba(var(--accent-tertiary-rgb),0.2)]"
+                      >
+                        <span>
+                          {matchingProjectCount} project
+                          {matchingProjectCount === 1 ? "" : "s"}
+                        </span>
+                        <ArrowDownRight className="h-3 w-3" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => onSelectSkill(null)}
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] hover:bg-white/[0.08]"
+                      >
+                        <X className="h-3 w-3" />
+                        <span>Clear</span>
+                      </button>
+                    </div>
+                  ) : activeSkill && connectedSkills.size > 0 ? (
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(var(--accent-secondary-rgb),0.35)] bg-[rgba(var(--accent-secondary-rgb),0.1)] px-3 py-1 font-mono text-[11px] text-[var(--accent-secondary)]">
+                      <Sparkles className="h-3 w-3" />
+                      <span>{connectedSkills.size} linked skills</span>
                     </span>
-                  </span>
-                )}
-
-                {selectedSkill && (
-                  <div className="flex items-center gap-2">
-                    <a
-                      href="#projects"
-                      className="inline-flex items-center gap-1 rounded-full border border-[rgba(var(--accent-tertiary-rgb),0.4)] bg-[rgba(var(--accent-tertiary-rgb),0.12)] px-3 py-1 font-mono text-[11px] text-[var(--accent-tertiary)] transition-colors hover:bg-[rgba(var(--accent-tertiary-rgb),0.2)]"
-                    >
-                      <span>
-                        {matchingProjectCount} project
-                        {matchingProjectCount === 1 ? "" : "s"}
-                      </span>
-                      <ArrowDownRight className="h-3 w-3" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => onSelectSkill(null)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] hover:bg-white/[0.08]"
-                    >
-                      <X className="h-3 w-3" />
-                      <span>Clear</span>
-                    </button>
-                  </div>
-                )}
+                  ) : (
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[var(--border-glass)] bg-white/[0.02] px-3 py-1 font-mono text-[11px] text-[var(--text-subtle)]">
+                      Hover or click a skill
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
