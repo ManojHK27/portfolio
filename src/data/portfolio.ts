@@ -1,0 +1,449 @@
+export type ProjectCategory =
+  | "Full-Stack"
+  | "AI/ML"
+  | "Systems/DevOps"
+  | "Desktop Utility";
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  shortTitle: string;
+  projectType: string;
+  categories: ProjectCategory[];
+  techStack: string[];
+  relatedSkills: string[];
+  summary: string;
+  problem: string;
+  solution: string;
+  highlights: string[];
+  githubUrl: string;
+  githubLabel: string;
+  status: string;
+}
+
+export interface SkillGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  items: {
+    name: string;
+    note?: string;
+  }[];
+}
+
+export interface EducationItem {
+  id: string;
+  degree: string;
+  institution: string;
+  periodOrStatus: string;
+  scoreOrDetail: string;
+}
+
+export interface TimelineEntry {
+  id: string;
+  kind: "Internship Task" | "Workshop" | "Certification" | "Participation";
+  title: string;
+  organization: string;
+  date: string;
+  description: string;
+  tags: string[];
+}
+
+export interface CertificationItem {
+  id: string;
+  title: string;
+  issuer: string;
+  date?: string;
+  details?: string;
+}
+
+export interface WorkshopItem {
+  id: string;
+  title: string;
+  organizer: string;
+  date: string;
+  description: string;
+}
+
+export const portfolioData = {
+  personal: {
+    name: "MANOJ HK",
+    displayName: "Manoj HK",
+    initials: "MH",
+    role: "Information Science and Engineering Student",
+    tagline:
+      "Building end-to-end applications in Python, Java, and SQL with a focus on Software Development, AI, and DevOps.",
+    location: "Bangalore, Karnataka, India",
+    email: "manojhk247@gmail.com",
+    phone: "+91 81 237 40343",
+    github: "https://github.com/ManojHK27",
+    githubHandle: "github.com/ManojHK27",
+    linkedin: "https://www.linkedin.com/in/manoj-h-k",
+    linkedinHandle: "linkedin.com/in/manoj-h-k",
+    availability: "3rd Year B.E. Student · Open to Internships & Hackathons",
+    summary:
+      "Motivated Information Science and Engineering student with a strong interest in software development and AI technologies, backed by certifications from IBM SkillsBuild, Microsoft & LinkedIn Learning, and Great Learning, plus hands-on exposure to cloud computing and DevOps. Experience building end-to-end applications in Python, Java, and SQL—from an AI-powered talent recommendation platform to automation utilities and full-stack web applications—with consistent practice in data structures and algorithms on LeetCode. Eager to solve real-world problems and contribute effectively in hackathons and engineering teams.",
+    careerGoals:
+      "To become a successful Software Engineer by developing strong technical skills, building innovative real-world applications, and continuously learning emerging technologies.",
+    interests: [
+      "Software Development",
+      "Artificial Intelligence",
+      "Cloud Computing and DevOps",
+      "Problem-Solving",
+      "Exploring Emerging Technologies",
+    ],
+    spokenLanguages: ["English", "Kannada", "Hindi"],
+  },
+
+  education: [
+    {
+      id: "edu-be",
+      degree: "B.E. Information Science and Engineering",
+      institution: "Bangalore Institute of Technology (BIT), Bangalore, Karnataka",
+      periodOrStatus: "Graduation: 2028",
+      scoreOrDetail: "3rd Year (5th Semester)",
+    },
+    {
+      id: "edu-pu",
+      degree: "2nd PU (Pre-University Course)",
+      institution: "STG Pre University College, Chinnakurali",
+      periodOrStatus: "Pre-University",
+      scoreOrDetail: "Score: 92.66%",
+    },
+    {
+      id: "edu-sslc",
+      degree: "10th (SSLC)",
+      institution: "Sapthagiri English High School, Halagur",
+      periodOrStatus: "Secondary School",
+      scoreOrDetail: "Score: 93.12%",
+    },
+  ] satisfies EducationItem[],
+
+  skillGroups: [
+    {
+      id: "languages",
+      title: "Languages",
+      subtitle: "Core programming & query languages",
+      items: [
+        { name: "Python" },
+        { name: "Java" },
+        { name: "SQL" },
+        { name: "C" },
+      ],
+    },
+    {
+      id: "devops-cloud",
+      title: "DevOps & Cloud",
+      subtitle: "Version control, automation & cloud fundamentals",
+      items: [
+        { name: "DevOps" },
+        { name: "Git & GitHub" },
+        { name: "AWS (Learning)" },
+      ],
+    },
+    {
+      id: "tools-tech",
+      title: "Tools & Technologies",
+      subtitle: "Frameworks, databases & development environment",
+      items: [
+        { name: "Spring Boot" },
+        { name: "REST API" },
+        { name: "Flask" },
+        { name: "Java Servlets" },
+        { name: "MySQL" },
+        { name: "H2 Database" },
+        { name: "HTML" },
+        { name: "CSS" },
+        { name: "VS Code" },
+      ],
+    },
+    {
+      id: "soft-skills",
+      title: "Soft Skills",
+      subtitle: "Engineering collaboration & problem-solving mindset",
+      items: [
+        { name: "Problem Solving" },
+        { name: "Logical Thinking" },
+        { name: "Team Collaboration" },
+        { name: "Adaptability" },
+        { name: "Quick Learner" },
+        { name: "Time Management" },
+      ],
+    },
+  ] satisfies SkillGroup[],
+
+  projects: [
+    {
+      id: "ise-seatplan",
+      title: "ISE SeatPlan – Automated Examination Seating Arrangement System",
+      shortTitle: "ISE SeatPlan",
+      projectType: "Academic Project",
+      categories: ["Full-Stack"],
+      techStack: ["Spring Boot", "Java", "REST API", "H2 Database"],
+      relatedSkills: ["Java", "Spring Boot", "REST API", "H2 Database", "SQL", "Problem Solving", "Logical Thinking"],
+      summary:
+        "Automates examination seating allocation across examination halls based on room capacity, USN ranges, blocked seats, and semester rules.",
+      problem:
+        "Manual examination seating planning across multiple halls requires coordinating room capacities, blocked seats, USN ranges, and semester constraints without conflicts.",
+      solution:
+        "Built an automated seating arrangement backend using Java, Spring Boot, REST APIs, and H2 Database so staff can allocate students across examination halls and generate organized seating plans efficiently.",
+      highlights: [
+        "Automates examination seating allocation based on room capacity, USN ranges, and semester rules.",
+        "Handles blocked seats and student allocation across examination halls.",
+        "Helps staff generate organized examination seating plans efficiently.",
+      ],
+      githubUrl: "https://github.com/ManojHK27",
+      githubLabel: "github.com/ManojHK27",
+      status: "Academic Project",
+    },
+    {
+      id: "esim-eatm",
+      title: "eSim Automated Tool Manager (eATM)",
+      shortTitle: "eSim Automated Tool Manager",
+      projectType: "Open-Source Internship Task",
+      categories: ["Systems/DevOps"],
+      techStack: ["Python", "JSON"],
+      relatedSkills: ["Python", "DevOps", "Git & GitHub", "Problem Solving", "Logical Thinking"],
+      summary:
+        "Python-based utility to automate installation, configuration, dependency checks, version verification, and updates for external eSim tools.",
+      problem:
+        "Setting up and maintaining external eSim tools manually introduces version mismatches, missing dependencies, and inconsistent environment configurations.",
+      solution:
+        "Developed a Python automation manager driven by JSON configuration files with dependency checking, version verification, update management, and action/error logging for reliable execution tracking.",
+      highlights: [
+        "Developed a Python-based tool to automate installation, configuration, and management of external eSim tools.",
+        "Implemented dependency checking, tool version checking, and update management.",
+        "Included JSON-based configuration and action/error logging for reliable execution tracking.",
+      ],
+      githubUrl: "https://github.com/ManojHK27",
+      githubLabel: "github.com/ManojHK27",
+      status: "Open-Source Internship Task",
+    },
+    {
+      id: "ai-talent-engine",
+      title: "AI Talent Engine",
+      shortTitle: "AI Talent Engine",
+      projectType: "Personal Project",
+      categories: ["AI/ML", "Full-Stack"],
+      techStack: ["Python", "ML", "SQL", "Flask"],
+      relatedSkills: ["Python", "SQL", "Flask", "MySQL", "HTML", "CSS", "Logical Thinking"],
+      summary:
+        "End-to-end web platform using AI to evaluate candidates and recommend talent for roles, powered by a Flask API, SQL data layer, and analytics dashboard.",
+      problem:
+        "Evaluating candidates against role requirements manually is time-consuming and lacks structured data-backed comparison.",
+      solution:
+        "Built an end-to-end web platform combining ML-assisted candidate evaluation and role recommendation with a Flask API, SQL data layer, and an analytics dashboard.",
+      highlights: [
+        "Uses AI to evaluate candidates and recommend the right talent for a role.",
+        "Built end to end with a Flask API backed by a SQL data layer.",
+        "Includes an analytics dashboard for structured candidate insights.",
+      ],
+      githubUrl: "https://github.com/ManojHK27",
+      githubLabel: "github.com/ManojHK27",
+      status: "Personal Project",
+    },
+    {
+      id: "simple-quiz-app",
+      title: "Simple Quiz Application",
+      shortTitle: "Simple Quiz Application",
+      projectType: "Personal Project",
+      categories: ["Full-Stack"],
+      techStack: ["Java", "Java Servlets", "H2 Database", "Trivia API", "HTML", "CSS"],
+      relatedSkills: ["Java", "Java Servlets", "H2 Database", "HTML", "CSS", "SQL"],
+      summary:
+        "Web-based quiz application integrating an open-source Trivia API for dynamic questions, Java Servlets for server-side logic, and H2 Database for persistence.",
+      problem:
+        "Static quiz pages lack fresh questions and persistent score tracking across sessions.",
+      solution:
+        "Integrated an open-source Trivia API with Java Servlets for server-side processing, HTML/CSS for the UI, and an H2 Database to store quiz results and user data.",
+      highlights: [
+        "Integrates an open-source Trivia API for dynamic questions.",
+        "Uses Java Servlets for server-side request handling and quiz processing.",
+        "Persists quiz results and user data in an H2 Database.",
+      ],
+      githubUrl: "https://github.com/ManojHK27",
+      githubLabel: "github.com/ManojHK27",
+      status: "Personal Project",
+    },
+    {
+      id: "google-image-downloader",
+      title: "Google Image Downloader",
+      shortTitle: "Google Image Downloader",
+      projectType: "Personal Project",
+      categories: ["Desktop Utility"],
+      techStack: ["Python", "Requests", "Tkinter"],
+      relatedSkills: ["Python", "Problem Solving", "VS Code"],
+      summary:
+        "Python desktop application with a Tkinter interface to search, filter, and bulk-download images from Google using keyword-based queries.",
+      problem:
+        "Gathering multiple reference or dataset images manually via browser search requires repetitive filtering and downloading.",
+      solution:
+        "Built a Tkinter desktop GUI paired with Python Requests to query, filter, and bulk-download images cleanly by keyword.",
+      highlights: [
+        "Tkinter desktop interface for keyword-based image search and filtering.",
+        "Automates bulk image downloading using Python and Requests.",
+      ],
+      githubUrl: "https://github.com/ManojHK27",
+      githubLabel: "github.com/ManojHK27",
+      status: "Personal Project",
+    },
+  ] as ProjectItem[],
+
+  certifications: [
+    {
+      id: "cert-cloud-workshop",
+      title: 'Certificate of Participation – Three Days Workshop on "Cloud Computing and Security"',
+      issuer: "Department of Information Science and Engineering, Bangalore Institute of Technology",
+      date: "Sep 28–30, 2026",
+    },
+    {
+      id: "cert-ms-linkedin",
+      title: "Career Essentials in Generative AI",
+      issuer: "Microsoft & LinkedIn Learning",
+      date: "Sep 28, 2026",
+      details: "Microsoft Copilot, Generative AI, Responsible AI",
+    },
+    {
+      id: "cert-ibm-genai",
+      title: "Getting Started with Generative AI",
+      issuer: "IBM SkillsBuild",
+      date: "Completed Sep 27, 2026",
+    },
+    {
+      id: "cert-great-learning-devops",
+      title: "Introduction to DevOps",
+      issuer: "Great Learning",
+      date: "Completed Sep 26, 2026",
+    },
+    {
+      id: "cert-ibm-ai",
+      title: "Getting Started with Artificial Intelligence",
+      issuer: "IBM SkillsBuild",
+      date: "Issued Mar 26, 2026",
+    },
+    {
+      id: "cert-aicte",
+      title: "Certificate of Completion",
+      issuer: "AICTE",
+      details: "AICTE-recognized training program",
+    },
+  ] satisfies CertificationItem[],
+
+  workshops: [
+    {
+      id: "ws-cloud-security",
+      title: "Workshop on Cloud Computing and Security",
+      organizer: "Dept. of ISE, BIT",
+      date: "Sep 28–30, 2026",
+      description:
+        "3-day workshop on cloud concepts and AWS-based application development.",
+    },
+    {
+      id: "ws-nism-quiz",
+      title: "National Financial Literacy Quiz 2026 (College Round)",
+      organizer: "Organized by NISM (SEBI)",
+      date: "2026",
+      description: "Participant in the UG Category.",
+    },
+    {
+      id: "ws-physics-exhibition",
+      title: "Physics Exhibition",
+      organizer: "Bangalore Institute of Technology",
+      date: "2024",
+      description: "Participant at Bangalore Institute of Technology.",
+    },
+  ] satisfies WorkshopItem[],
+
+  timeline: [
+    {
+      id: "tl-eatm",
+      kind: "Internship Task",
+      title: "eSim Automated Tool Manager (eATM)",
+      organization: "Open-Source Internship Task",
+      date: "Open-Source",
+      description:
+        "Developed a Python-based tool to automate installation, configuration, dependency checking, version checking, update management, and JSON-based action/error logging for external eSim tools.",
+      tags: ["Python", "JSON", "Automation"],
+    },
+    {
+      id: "tl-cloud-ws",
+      kind: "Workshop",
+      title: "Three Days Workshop on Cloud Computing and Security",
+      organization: "Dept. of Information Science and Engineering, BIT",
+      date: "Sep 28–30, 2026",
+      description:
+        "Hands-on 3-day workshop covering cloud concepts and AWS-based application development.",
+      tags: ["Cloud Computing", "AWS", "Security"],
+    },
+    {
+      id: "tl-ms-genai",
+      kind: "Certification",
+      title: "Career Essentials in Generative AI",
+      organization: "Microsoft & LinkedIn Learning",
+      date: "Sep 28, 2026",
+      description:
+        "Completed training across Microsoft Copilot, Generative AI, and Responsible AI.",
+      tags: ["Microsoft Copilot", "Generative AI", "Responsible AI"],
+    },
+    {
+      id: "tl-ibm-genai",
+      kind: "Certification",
+      title: "Getting Started with Generative AI",
+      organization: "IBM SkillsBuild",
+      date: "Sep 27, 2026",
+      description:
+        "Foundational generative AI concepts and practical model workflows.",
+      tags: ["IBM SkillsBuild", "Generative AI"],
+    },
+    {
+      id: "tl-devops",
+      kind: "Certification",
+      title: "Introduction to DevOps",
+      organization: "Great Learning",
+      date: "Sep 26, 2026",
+      description:
+        "Core DevOps practices, lifecycle automation, and collaborative delivery principles.",
+      tags: ["DevOps", "Great Learning"],
+    },
+    {
+      id: "tl-ibm-ai",
+      kind: "Certification",
+      title: "Getting Started with Artificial Intelligence",
+      organization: "IBM SkillsBuild",
+      date: "Mar 26, 2026",
+      description:
+        "Artificial Intelligence fundamentals certified through IBM SkillsBuild.",
+      tags: ["IBM SkillsBuild", "AI"],
+    },
+    {
+      id: "tl-nism",
+      kind: "Participation",
+      title: "National Financial Literacy Quiz 2026 (College Round)",
+      organization: "NISM (SEBI) · UG Category",
+      date: "2026",
+      description:
+        "Participated in the undergraduate college round organized by NISM (SEBI).",
+      tags: ["NISM", "SEBI", "Quiz"],
+    },
+    {
+      id: "tl-aicte",
+      kind: "Certification",
+      title: "AICTE – Certificate of Completion",
+      organization: "AICTE-recognized training program",
+      date: "Completed",
+      description:
+        "Completed an AICTE-recognized technical training program.",
+      tags: ["AICTE", "Training"],
+    },
+    {
+      id: "tl-physics",
+      kind: "Participation",
+      title: "Physics Exhibition",
+      organization: "Bangalore Institute of Technology",
+      date: "2024",
+      description:
+        "Participated in the Physics Exhibition hosted at Bangalore Institute of Technology.",
+      tags: ["BIT", "Exhibition"],
+    },
+  ] satisfies TimelineEntry[],
+};
