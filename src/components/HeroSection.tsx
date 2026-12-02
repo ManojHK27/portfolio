@@ -119,7 +119,7 @@ export function HeroSection({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-tertiary)] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-tertiary)]" />
               </span>
-              <span>{personal.availability}</span>
+              <span className="whitespace-pre-line leading-relaxed">{personal.availability}</span>
             </span>
 
             <span className="inline-flex min-w-[215px] items-center gap-1.5 rounded-full border border-[rgba(var(--accent-primary-rgb),0.36)] bg-[var(--bg-surface)]/95 px-3 py-1 font-mono text-[11px] text-[var(--text-primary)] shadow-[0_0_22px_-8px_rgba(var(--accent-primary-rgb),0.65)]">
