@@ -89,8 +89,7 @@ export const portfolioData = {
     githubHandle: "github.com/ManojHK27",
     linkedin: "https://www.linkedin.com/in/manoj-h-k",
     linkedinHandle: "linkedin.com/in/manoj-h-k",
-       availability:
-      "3rd Year B.E. ISE Student",
+    availability: "3rd Year B.E. ISE Student",
     summary:
       "Motivated Information Science and Engineering student with a strong interest in software development and AI technologies, backed by certifications from IBM SkillsBuild, Microsoft & LinkedIn Learning, and Great Learning, plus hands-on exposure to cloud computing and DevOps. Experience building end-to-end applications in Python, Java, and SQL—from an AI-powered talent recommendation platform to automation utilities and full-stack web applications—with consistent practice in data structures and algorithms on LeetCode. Eager to solve real-world problems and contribute effectively in hackathons and engineering teams.",
     careerGoals:
@@ -190,7 +189,15 @@ export const portfolioData = {
       projectType: "Academic Project",
       categories: ["Full-Stack"],
       techStack: ["Spring Boot", "Java", "REST API", "H2 Database"],
-      relatedSkills: ["Java", "Spring Boot", "REST API", "H2 Database", "SQL", "Problem Solving", "Logical Thinking"],
+      relatedSkills: [
+        "Java",
+        "Spring Boot",
+        "REST API",
+        "H2 Database",
+        "SQL",
+        "Problem Solving",
+        "Logical Thinking",
+      ],
       summary:
         "Automates examination seating allocation across examination halls based on room capacity, USN ranges, blocked seats, and semester rules.",
       problem:
@@ -243,7 +250,13 @@ export const portfolioData = {
       projectType: "Open-Source Internship Task",
       categories: ["Systems/DevOps"],
       techStack: ["Python", "JSON"],
-      relatedSkills: ["Python", "DevOps", "Git & GitHub", "Problem Solving", "Logical Thinking"],
+      relatedSkills: [
+        "Python",
+        "DevOps",
+        "Git & GitHub",
+        "Problem Solving",
+        "Logical Thinking",
+      ],
       summary:
         "Python-based utility to automate installation, configuration, dependency checks, version verification, and updates for external eSim tools.",
       problem:
@@ -296,7 +309,15 @@ export const portfolioData = {
       projectType: "Personal Project",
       categories: ["AI/ML", "Full-Stack"],
       techStack: ["Python", "ML", "SQL", "Flask"],
-      relatedSkills: ["Python", "SQL", "Flask", "MySQL", "HTML", "CSS", "Logical Thinking"],
+      relatedSkills: [
+        "Python",
+        "SQL",
+        "Flask",
+        "MySQL",
+        "HTML",
+        "CSS",
+        "Logical Thinking",
+      ],
       summary:
         "End-to-end web platform using AI to evaluate candidates and recommend talent for roles, powered by a Flask API, SQL data layer, and analytics dashboard.",
       problem:
@@ -348,8 +369,22 @@ export const portfolioData = {
       shortTitle: "Simple Quiz Application",
       projectType: "Personal Project",
       categories: ["Full-Stack"],
-      techStack: ["Java", "Java Servlets", "H2 Database", "Trivia API", "HTML", "CSS"],
-      relatedSkills: ["Java", "Java Servlets", "H2 Database", "HTML", "CSS", "SQL"],
+      techStack: [
+        "Java",
+        "Java Servlets",
+        "H2 Database",
+        "Trivia API",
+        "HTML",
+        "CSS",
+      ],
+      relatedSkills: [
+        "Java",
+        "Java Servlets",
+        "H2 Database",
+        "HTML",
+        "CSS",
+        "SQL",
+      ],
       summary:
         "Web-based quiz application integrating an open-source Trivia API for dynamic questions, Java Servlets for server-side logic, and H2 Database for persistence.",
       problem:
@@ -452,8 +487,10 @@ export const portfolioData = {
   certifications: [
     {
       id: "cert-cloud-workshop",
-      title: 'Certificate of Participation – Three Days Workshop on "Cloud Computing and Security"',
-      issuer: "Department of Information Science and Engineering, Bangalore Institute of Technology",
+      title:
+        'Certificate of Participation – Three Days Workshop on "Cloud Computing and Security"',
+      issuer:
+        "Department of Information Science and Engineering, Bangalore Institute of Technology",
       date: "Sep 28–30, 2026",
     },
     {
@@ -526,14 +563,26 @@ export const portfolioData = {
       tags: ["Python", "JSON", "Automation"],
     },
     {
-      id: "tl-cloud-ws",
-      kind: "Workshop",
-      title: "Three Days Workshop on Cloud Computing and Security",
-      organization: "Dept. of Information Science and Engineering, BIT",
+      id: "tl-cert-cloud-ws",
+      kind: "Certification",
+      title:
+        'Certificate of Participation – Three Days Workshop on "Cloud Computing and Security"',
+      organization:
+        "Department of Information Science and Engineering, Bangalore Institute of Technology",
       date: "Sep 28–30, 2026",
       description:
-        "Hands-on 3-day workshop covering cloud concepts and AWS-based application development.",
-      tags: ["Cloud Computing", "AWS", "Security"],
+        "Awarded certificate of participation for completing the three-day workshop on Cloud Computing and Security.",
+      tags: ["Cloud Computing", "Security", "BIT"],
+    },
+    {
+      id: "tl-cloud-ws",
+      kind: "Workshop",
+      title: "Workshop on Cloud Computing and Security",
+      organization: "Dept. of ISE, BIT",
+      date: "Sep 28–30, 2026",
+      description:
+        "3-day workshop on cloud concepts and AWS-based application development.",
+      tags: ["Cloud Computing", "AWS", "Workshop"],
     },
     {
       id: "tl-ms-genai",
