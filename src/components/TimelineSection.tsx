@@ -6,7 +6,6 @@ import {
   Award,
   Briefcase,
   Calendar,
-  CheckCircle2,
   Sparkles,
   Wrench,
 } from "lucide-react";
@@ -208,86 +207,6 @@ export function TimelineSection() {
               );
             })}
           </motion.div>
-        </div>
-
-        {/* Dedicated Resume Credentials Summary Grid (Always Visible) */}
-        <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <MotionReveal className="lg:col-span-7" delay={0.05}>
-            <SpotlightCard className="h-full p-6" tiltMaxDeg={3}>
-              <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3.5">
-                <div className="flex items-center gap-2.5">
-                  <Award className="h-4 w-4 text-[var(--accent-tertiary)]" />
-                  <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                    Certifications
-                  </h3>
-                </div>
-                <span className="rounded-full border border-[rgba(var(--accent-tertiary-rgb),0.35)] bg-[rgba(var(--accent-tertiary-rgb),0.1)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-tertiary)]">
-                  {portfolioData.certifications.length} Verified
-                </span>
-              </div>
-
-              <ul className="mt-4 space-y-3">
-                {portfolioData.certifications.map((cert) => (
-                  <li
-                    key={cert.id}
-                    className="flex items-start gap-2.5 rounded-xl border border-[var(--border-glass)] bg-black/25 p-3.5"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-tertiary)]" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[var(--text-primary)]">
-                        {cert.title}
-                      </p>
-                      <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)]">
-                        {cert.issuer}
-                        {cert.date ? ` · ${cert.date}` : ""}
-                        {cert.details ? ` · ${cert.details}` : ""}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </SpotlightCard>
-          </MotionReveal>
-
-          <MotionReveal className="lg:col-span-5" delay={0.1}>
-            <SpotlightCard className="h-full p-6" tiltMaxDeg={3}>
-              <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3.5">
-                <div className="flex items-center gap-2.5">
-                  <Sparkles className="h-4 w-4 text-[var(--accent-secondary)]" />
-                  <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                    Workshops &amp; Participation
-                  </h3>
-                </div>
-                <span className="rounded-full border border-[rgba(var(--accent-secondary-rgb),0.35)] bg-[rgba(var(--accent-secondary-rgb),0.1)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-secondary)]">
-                  {portfolioData.workshops.length} Entries
-                </span>
-              </div>
-
-              <ul className="mt-4 space-y-3">
-                {portfolioData.workshops.map((ws) => (
-                  <li
-                    key={ws.id}
-                    className="rounded-xl border border-[var(--border-glass)] bg-black/25 p-3.5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <p className="text-sm font-medium text-[var(--text-primary)]">
-                        {ws.title}
-                      </p>
-                      <span className="rounded border border-[var(--border-glass)] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-[var(--accent-secondary)]">
-                        {ws.date}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-mono text-xs text-[var(--accent-primary)]">
-                      {ws.organizer}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                      {ws.description}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </SpotlightCard>
-          </MotionReveal>
         </div>
       </div>
     </section>
