@@ -83,7 +83,7 @@ export const portfolioData = {
     tagline:
       "Building end-to-end applications in Python, Java, and SQL with a focus on Software Development, AI, and DevOps.",
     location: "Bangalore, Karnataka, India",
-    email: "manojhk247@gmail.com",
+    email: "mhk218274@gmail.com",
     phone: "+91 81 237 40343",
     github: "https://github.com/ManojHK27",
     githubHandle: "github.com/ManojHK27",
