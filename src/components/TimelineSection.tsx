@@ -96,8 +96,9 @@ function shortNodeTitle(entry: TimelineEntry): string {
 }
 
 /**
- * Section 05: Credentials & Milestones Front Serpentine Roadmap sorted chronologically by date.
- * Clicking any circular node opens its structured breakdown + respective certificate image modal.
+ * Section 05: Chronological Serpentine Glowing Milestone Board.
+ * Nodes align mathematically center-to-center on every filter state;
+ * clicking any circular node opens its structured breakdown + certificate viewer.
  */
 export function TimelineSection() {
   const [filter, setFilter] = useState<TimelineFilter>("All");
@@ -181,19 +182,27 @@ export function TimelineSection() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedEntry, cycleMilestone]);
 
-  // Chunk sorted entries into serpentine rows of 3-4 (up to 4 per row for crisp S-turn flow)
+  // Exact grid column count matching the current filtered entries
+  const maxCols = useMemo(() => {
+    const n = entries.length;
+    if (n <= 1) return 1;
+    if (n === 2) return 2;
+    if (n === 3 || n === 5 || n === 6) return 3;
+    return 4;
+  }, [entries.length]);
+
   const serpentineRows = useMemo(() => {
-    const perRow = entries.length <= 6 ? 3 : 4;
     const rows: { items: TimelineEntry[]; reverse: boolean }[] = [];
-    for (let i = 0; i < entries.length; i += perRow) {
-      const slice = entries.slice(i, i + perRow);
+    if (entries.length === 0) return rows;
+    for (let i = 0; i < entries.length; i += maxCols) {
+      const slice = entries.slice(i, i + maxCols);
       rows.push({
         items: slice,
         reverse: rows.length % 2 === 1,
       });
     }
     return rows;
-  }, [entries]);
+  }, [entries, maxCols]);
 
   const activePreviewEntry = useMemo(() => {
     if (hoveredId) {
@@ -256,17 +265,17 @@ export function TimelineSection() {
         </MotionReveal>
 
         {/* ===================================================================
-            FRONT PHASE: PIC-2 SERPENTINE GLOWING CIRCULAR ROADMAP DASHBOARD
+            FRONT PHASE: MATHEMATICALLY ALIGNED SERPENTINE ROADMAP BOARD
             =================================================================== */}
         <MotionReveal delay={0.08}>
-          <div className="nexus-glass-card relative overflow-hidden rounded-3xl border border-[rgba(var(--accent-primary-rgb),0.28)] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9),0_0_45px_-15px_rgba(var(--accent-primary-rgb),0.25)]">
-            {/* Dashboard Top Chrome Bar (Search + Status Pill) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] bg-[#0D1421]/85 px-4 py-3.5 sm:px-6">
-              <div className="flex items-center gap-2.5">
+          <div className="nexus-glass-card overflow-hidden rounded-3xl border border-[rgba(var(--accent-primary-rgb),0.28)] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9),0_0_45px_-15px_rgba(var(--accent-primary-rgb),0.25)]">
+            {/* Top Search & Timeline Window Chrome */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] bg-[#0D1421]/90 px-4 py-3.5 sm:px-6">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <span className="rounded-lg border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.12)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--accent-tertiary)]">
                   Certification &amp; Workshop Roadmap
                 </span>
-                <span className="hidden font-mono text-[11px] text-[var(--text-subtle)] sm:inline">
+                <span className="font-mono text-[11px] text-[var(--text-subtle)]">
                   2024 → Sept 2026 → Present
                 </span>
               </div>
@@ -294,118 +303,197 @@ export function TimelineSection() {
               </div>
             </div>
 
-            {/* Main Dashboard Split: Serpentine Node Track (8 cols) + Telemetry Panel (4 cols) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* LEFT / MAIN STAGE: Serpentine S-Curve Circular Nodes */}
-              <div className="relative overflow-hidden bg-[#060911]/90 p-5 sm:p-8 lg:col-span-8">
+            {/* Full-Width Glowing Serpentine Circular Node Board */}
+            <div className="relative overflow-hidden bg-[#060911]/95 px-4 py-8 sm:px-8 sm:py-10">
+              <div
+                aria-hidden="true"
+                className="bg-engineering-grid pointer-events-none absolute inset-0 opacity-65"
+              />
+
+              {entries.length === 0 ? (
+                <div className="relative z-10 py-14 text-center">
+                  <p className="font-mono text-sm text-[var(--text-muted)]">
+                    No milestones match &ldquo;{query}&rdquo;.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setFilter("All");
+                    }}
+                    className="mt-3 rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] px-4 py-1.5 font-mono text-xs text-[var(--accent-primary)]"
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              ) : (
                 <div
-                  aria-hidden="true"
-                  className="bg-engineering-grid pointer-events-none absolute inset-0 opacity-65"
-                />
+                  className={[
+                    "relative z-10 mx-auto",
+                    maxCols === 1
+                      ? "max-w-xs"
+                      : maxCols === 2
+                        ? "max-w-lg"
+                        : maxCols === 3
+                          ? "max-w-3xl"
+                          : "max-w-5xl",
+                  ].join(" ")}
+                >
+                  {serpentineRows.map((row, rowIdx) => {
+                    const hasNextRow = rowIdx < serpentineRows.length - 1;
+                    // Build fixed maxCols slots so reversed partial rows anchor to their exact U-turn side
+                    const slots: (TimelineEntry | null)[] = Array(maxCols).fill(null);
+                    if (row.reverse) {
+                      row.items.forEach((item, idx) => {
+                        const slotIdx = maxCols - 1 - idx;
+                        slots[slotIdx] = item;
+                      });
+                    } else {
+                      row.items.forEach((item, idx) => {
+                        slots[idx] = item;
+                      });
+                    }
 
-                {entries.length === 0 ? (
-                  <div className="relative z-10 py-16 text-center">
-                    <p className="font-mono text-sm text-[var(--text-muted)]">
-                      No milestones match &ldquo;{query}&rdquo;.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQuery("");
-                        setFilter("All");
-                      }}
-                      className="mt-3 rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] px-4 py-1.5 font-mono text-xs text-[var(--accent-primary)]"
-                    >
-                      Reset filters
-                    </button>
-                  </div>
-                ) : (
-                  <div className="relative z-10 space-y-6">
-                    {serpentineRows.map((row, rowIdx) => {
-                      const orderedRowItems = row.reverse
-                        ? [...row.items].reverse()
-                        : row.items;
-                      const hasNextRow = rowIdx < serpentineRows.length - 1;
+                    // Occupied slot indices determine exact start% -> end% for the center horizontal bar
+                    const occupiedIndices = slots
+                      .map((v, i) => (v ? i : -1))
+                      .filter((i) => i !== -1);
+                    const firstSlot = occupiedIndices[0] ?? 0;
+                    const lastSlot =
+                      occupiedIndices[occupiedIndices.length - 1] ?? 0;
+                    const barLeftPct = ((firstSlot + 0.5) / maxCols) * 100;
+                    const barRightPct =
+                      100 - ((lastSlot + 0.5) / maxCols) * 100;
 
-                      return (
-                        <div key={`row-${rowIdx}`} className="relative">
-                          {/* Row Horizontal Glowing Line */}
-                          <div className="relative grid grid-cols-2 gap-y-6 gap-x-2 sm:grid-cols-4 sm:gap-x-3">
-                            {row.items.length > 1 && (
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute top-9 right-[14%] left-[14%] hidden h-0.5 sm:block"
-                                style={{
-                                  background: row.reverse
-                                    ? "linear-gradient(270deg, #00D9FF, #7865FF, #00D9FF)"
-                                    : "linear-gradient(90deg, #00D9FF, #7865FF, #00D9FF)",
-                                  boxShadow: "0 0 14px rgba(0, 217, 255, 0.55)",
-                                }}
-                              />
-                            )}
+                    // Turn column is where the chronological end of this row meets the next row directly below
+                    const turnSlot = row.reverse ? firstSlot : lastSlot;
+                    const turnCenterPct = ((turnSlot + 0.5) / maxCols) * 100;
 
-                            {orderedRowItems.map((entry) => {
+                    return (
+                      <div key={`row-${rowIdx}`} className="relative">
+                        {/* Desktop Exact Center-Aligned Serpentine Row */}
+                        <div className="relative hidden sm:block">
+                          {/* Circle Row + Exact Vertical-Center Horizontal Connector */}
+                          <div className="relative pt-8 pb-2">
+                            <div
+                              className="relative grid items-center"
+                              style={{
+                                gridTemplateColumns: `repeat(${maxCols}, minmax(0, 1fr))`,
+                              }}
+                            >
+                              {/* Horizontal Glowing Track positioned cleanly at 50% vertical center of circles */}
+                              {occupiedIndices.length > 1 && (
+                                <div
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute top-1/2 h-0.5 -translate-y-1/2"
+                                  style={{
+                                    left: `${barLeftPct}%`,
+                                    right: `${barRightPct}%`,
+                                    background: row.reverse
+                                      ? "linear-gradient(270deg, #00D9FF, #7865FF, #00D9FF)"
+                                      : "linear-gradient(90deg, #00D9FF, #7865FF, #00D9FF)",
+                                    boxShadow: "0 0 14px rgba(0, 217, 255, 0.65)",
+                                  }}
+                                />
+                              )}
+
+                              {slots.map((entry, slotIdx) => {
+                                if (!entry) {
+                                  return <div key={`empty-${rowIdx}-${slotIdx}`} />;
+                                }
+
+                                const hasCert = Boolean(entry.certificateImage);
+                                const isHighlighted =
+                                  hoveredId === entry.id ||
+                                  selectedEntry?.id === entry.id;
+                                const isViolet =
+                                  entry.kind === "Workshop" ||
+                                  entry.kind === "Participation";
+
+                                return (
+                                  <div
+                                    key={entry.id}
+                                    className="relative z-10 flex justify-center"
+                                  >
+                                    <button
+                                      type="button"
+                                      data-cursor="pointer"
+                                      onMouseEnter={() => setHoveredId(entry.id)}
+                                      onMouseLeave={() => setHoveredId(null)}
+                                      onClick={() => setSelectedEntry(entry)}
+                                      className="group relative flex flex-col items-center focus:outline-none"
+                                    >
+                                      {/* Date badge anchored cleanly above the circle */}
+                                      <span className="absolute -top-7 whitespace-nowrap rounded-full border border-[var(--border-glass)] bg-[#0D1421]/95 px-2.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] transition-colors group-hover:border-[rgba(var(--accent-primary-rgb),0.55)] group-hover:text-[var(--accent-tertiary)]">
+                                        {entry.date}
+                                      </span>
+
+                                      {/* Double-Ring Circular Glowing Node */}
+                                      <div
+                                        className={[
+                                          "relative flex h-[72px] w-[72px] items-center justify-center rounded-full border transition-all duration-300",
+                                          isHighlighted
+                                            ? "scale-110 border-[#00D9FF] bg-[radial-gradient(circle,rgba(0,217,255,0.36),rgba(120,101,255,0.22)_65%,#080B12)] shadow-[0_0_36px_rgba(0,217,255,0.8)] ring-4 ring-[rgba(0,217,255,0.22)]"
+                                            : isViolet
+                                              ? "border-violet-400/60 bg-[#0D1421] shadow-[0_0_22px_-4px_rgba(120,101,255,0.5)] group-hover:scale-105 group-hover:border-violet-300"
+                                              : "border-cyan-400/60 bg-[#0D1421] shadow-[0_0_22px_-4px_rgba(0,217,255,0.5)] group-hover:scale-105 group-hover:border-cyan-300",
+                                        ].join(" ")}
+                                      >
+                                        <span
+                                          className={[
+                                            "flex h-11 w-11 items-center justify-center rounded-full border transition-all",
+                                            isHighlighted
+                                              ? "border-white/50 bg-[var(--accent-primary)] text-[#080B12]"
+                                              : isViolet
+                                                ? "border-violet-400/45 bg-violet-500/15 text-violet-200"
+                                                : "border-cyan-400/45 bg-cyan-500/15 text-cyan-200",
+                                          ].join(" ")}
+                                        >
+                                          {hasCert ? (
+                                            <Check className="h-5 w-5 stroke-[2.75]" />
+                                          ) : (
+                                            KIND_STYLES[entry.kind].icon
+                                          )}
+                                        </span>
+
+                                        {isHighlighted && (
+                                          <span
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute -inset-2 animate-pulse rounded-full border border-[rgba(0,217,255,0.45)]"
+                                          />
+                                        )}
+                                      </div>
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Labels Row directly under circles */}
+                          <div
+                            className="mt-1.5 grid gap-2 text-center"
+                            style={{
+                              gridTemplateColumns: `repeat(${maxCols}, minmax(0, 1fr))`,
+                            }}
+                          >
+                            {slots.map((entry, slotIdx) => {
+                              if (!entry) {
+                                return (
+                                  <div key={`empty-lbl-${rowIdx}-${slotIdx}`} />
+                                );
+                              }
                               const hasCert = Boolean(entry.certificateImage);
-                              const isHighlighted =
-                                hoveredId === entry.id ||
-                                selectedEntry?.id === entry.id;
-                              const isViolet =
-                                entry.kind === "Workshop" ||
-                                entry.kind === "Participation";
-
                               return (
                                 <button
-                                  key={entry.id}
+                                  key={`lbl-${entry.id}`}
                                   type="button"
-                                  data-cursor="pointer"
                                   onMouseEnter={() => setHoveredId(entry.id)}
                                   onMouseLeave={() => setHoveredId(null)}
                                   onClick={() => setSelectedEntry(entry)}
-                                  className="group relative z-10 flex flex-col items-center text-center focus:outline-none"
+                                  className="group flex flex-col items-center px-1 focus:outline-none"
                                 >
-                                  {/* Date Pill Above Node */}
-                                  <span className="mb-2 rounded-full border border-[var(--border-glass)] bg-[#0D1421]/90 px-2 py-0.5 font-mono text-[9px] text-[var(--text-muted)] transition-colors group-hover:border-[rgba(var(--accent-primary-rgb),0.45)] group-hover:text-[var(--accent-tertiary)]">
-                                    {entry.date}
-                                  </span>
-
-                                  {/* Glowing Double-Ring Circular Node (Pic-2 Signature) */}
-                                  <div
-                                    className={[
-                                      "relative flex h-16 w-16 items-center justify-center rounded-full border transition-all duration-300 sm:h-[72px] sm:w-[72px]",
-                                      isHighlighted
-                                        ? "scale-110 border-[#00D9FF] bg-[radial-gradient(circle,rgba(0,217,255,0.34),rgba(120,101,255,0.2)_65%,transparent)] shadow-[0_0_36px_rgba(0,217,255,0.8)] ring-4 ring-[rgba(0,217,255,0.22)]"
-                                        : isViolet
-                                          ? "border-violet-400/55 bg-[#0D1421]/95 shadow-[0_0_20px_-4px_rgba(120,101,255,0.5)] group-hover:scale-105 group-hover:border-violet-300"
-                                          : "border-cyan-400/55 bg-[#0D1421]/95 shadow-[0_0_20px_-4px_rgba(0,217,255,0.5)] group-hover:scale-105 group-hover:border-cyan-300",
-                                    ].join(" ")}
-                                  >
-                                    <span
-                                      className={[
-                                        "flex h-10 w-10 items-center justify-center rounded-full border transition-all sm:h-11 sm:w-11",
-                                        isHighlighted
-                                          ? "border-white/50 bg-[var(--accent-primary)] text-[#080B12]"
-                                          : isViolet
-                                            ? "border-violet-400/45 bg-violet-500/15 text-violet-200"
-                                            : "border-cyan-400/45 bg-cyan-500/15 text-cyan-200",
-                                      ].join(" ")}
-                                    >
-                                      {hasCert ? (
-                                        <Check className="h-5 w-5 stroke-[2.75]" />
-                                      ) : (
-                                        KIND_STYLES[entry.kind].icon
-                                      )}
-                                    </span>
-
-                                    {isHighlighted && (
-                                      <span
-                                        aria-hidden="true"
-                                        className="pointer-events-none absolute -inset-2 animate-pulse rounded-full border border-[rgba(0,217,255,0.45)]"
-                                      />
-                                    )}
-                                  </div>
-
-                                  {/* Node Label & Kind */}
-                                  <span className="font-display mt-2.5 max-w-[132px] text-xs font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
+                                  <span className="font-display text-xs font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
                                     {shortNodeTitle(entry)}
                                   </span>
                                   <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--accent-secondary)]">
@@ -416,114 +504,152 @@ export function TimelineSection() {
                             })}
                           </div>
 
-                          {/* U-Turn Serpentine Vertical Curve Connector between rows */}
+                          {/* Vertical Glowing Drop Connector aligned directly below the Turn Column */}
                           {hasNextRow && (
                             <div
                               aria-hidden="true"
-                              className={[
-                                "mt-2 hidden sm:flex",
-                                row.reverse ? "justify-start pl-[11%]" : "justify-end pr-[11%]",
-                              ].join(" ")}
+                              className="relative h-12 w-full"
                             >
-                              <div className="flex flex-col items-center">
+                              <div
+                                className="absolute top-1 bottom-1 flex -translate-x-1/2 flex-col items-center"
+                                style={{ left: `${turnCenterPct}%` }}
+                              >
                                 <span className="h-2 w-2 rounded-full bg-[#00D9FF] shadow-[0_0_10px_#00D9FF]" />
-                                <div className="h-7 w-0.5 bg-gradient-to-b from-[#00D9FF] to-[#7865FF] shadow-[0_0_12px_rgba(120,101,255,0.75)]" />
+                                <div className="w-0.5 flex-1 bg-gradient-to-b from-[#00D9FF] via-[#7865FF] to-[#00D9FF] shadow-[0_0_12px_rgba(120,101,255,0.75)]" />
                                 <span className="h-2 w-2 rounded-full bg-[#7865FF] shadow-[0_0_10px_#7865FF]" />
                               </div>
                             </div>
                           )}
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
+
+                        {/* Mobile Clean Chronological Step List (sm:hidden) */}
+                        <div className="mb-3 space-y-3 sm:hidden">
+                          {row.items.map((entry) => {
+                            const hasCert = Boolean(entry.certificateImage);
+                            const isViolet =
+                              entry.kind === "Workshop" ||
+                              entry.kind === "Participation";
+                            return (
+                              <button
+                                key={`mob-${entry.id}`}
+                                type="button"
+                                onClick={() => setSelectedEntry(entry)}
+                                className="flex w-full items-center gap-3.5 rounded-2xl border border-[var(--border-glass)] bg-[#0D1421]/90 p-3.5 text-left transition-colors active:border-[var(--accent-primary)]"
+                              >
+                                <div
+                                  className={[
+                                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border",
+                                    isViolet
+                                      ? "border-violet-400/60 bg-violet-500/15 text-violet-200"
+                                      : "border-cyan-400/60 bg-cyan-500/15 text-cyan-200",
+                                  ].join(" ")}
+                                >
+                                  {hasCert ? (
+                                    <Check className="h-4 w-4 stroke-[2.75]" />
+                                  ) : (
+                                    KIND_STYLES[entry.kind].icon
+                                  )}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-mono text-[10px] text-[var(--accent-primary)]">
+                                      {entry.date}
+                                    </span>
+                                    <span className="font-mono text-[9px] uppercase text-[var(--accent-secondary)]">
+                                      {hasCert ? "Verified · View" : entry.kind}
+                                    </span>
+                                  </div>
+                                  <p className="font-display truncate text-sm font-semibold text-white">
+                                    {shortNodeTitle(entry)}
+                                  </p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Two-Column Telemetry & Selected Milestone Action Bar (Zero Clipping) */}
+            <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-glass)] bg-[#0A0F1A]/95 p-5 lg:grid-cols-12">
+              {/* Left: Verified Summary Bars */}
+              <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-4 lg:col-span-5">
+                <div className="flex items-center justify-between">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
+                    Verified Summary
+                  </p>
+                  <span className="font-mono text-[10px] text-emerald-400">
+                    {portfolioData.certifications.length} Scanned Certs
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
+                  {(
+                    [
+                      { label: "Certifications", count: counts.Certification, color: "bg-[#00D9FF]" },
+                      { label: "Workshops", count: counts.Workshop, color: "bg-[#7865FF]" },
+                      { label: "Participation", count: counts.Participation, color: "bg-[#B9F5FF]" },
+                      { label: "Internship", count: counts["Internship Task"], color: "bg-emerald-400" },
+                    ] as const
+                  ).map((bar) => (
+                    <div key={bar.label} className="space-y-1">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-secondary)]">
+                        <span>{bar.label}</span>
+                        <span>{bar.count}</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                        <div
+                          className={`h-full rounded-full ${bar.color}`}
+                          style={{
+                            width: `${Math.min(100, (bar.count / counts.All) * 100 * 1.4)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              {/* RIGHT SIDEBAR: Live Node Inspector + Milestone Telemetry Panels (Pic-2 Right Sidebar) */}
-              <div className="flex flex-col justify-between border-t border-[var(--border-glass)] bg-[#0A0F1A]/95 p-5 lg:col-span-4 lg:border-t-0 lg:border-l">
-                <div className="space-y-4">
-                  {/* Telemetry Bars Card (Real Factual Category Counts) */}
-                  <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-4">
-                    <div className="flex items-center justify-between">
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
-                        Verified Summary
-                      </p>
-                      <span className="font-mono text-[10px] text-emerald-400">
-                        {portfolioData.certifications.length} Scanned Certs
+              {/* Right: Active / Hovered Milestone Preview + Action CTA */}
+              {activePreviewEntry && (
+                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[#0D1421] p-4 sm:flex-row sm:items-center lg:col-span-7">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-secondary)]">
+                        {hoveredId ? "Previewing Node" : "Latest / Selected"}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--accent-tertiary)]">
+                        <Calendar className="h-3 w-3" />
+                        {activePreviewEntry.date}
                       </span>
                     </div>
 
-                    <div className="mt-3 space-y-2.5">
-                      {(
-                        [
-                          { label: "Certifications", count: counts.Certification, color: "bg-[#00D9FF]" },
-                          { label: "Workshops", count: counts.Workshop, color: "bg-[#7865FF]" },
-                          { label: "Participation", count: counts.Participation, color: "bg-[#B9F5FF]" },
-                          { label: "Internship", count: counts["Internship Task"], color: "bg-emerald-400" },
-                        ] as const
-                      ).map((bar) => (
-                        <div key={bar.label} className="space-y-1">
-                          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-secondary)]">
-                            <span>{bar.label}</span>
-                            <span>{bar.count}</span>
-                          </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                            <div
-                              className={`h-full rounded-full ${bar.color}`}
-                              style={{
-                                width: `${Math.min(100, (bar.count / counts.All) * 100 * 1.4)}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <h3 className="font-display mt-1.5 truncate text-base font-semibold text-white">
+                      {activePreviewEntry.title}
+                    </h3>
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--text-muted)]">
+                      {activePreviewEntry.organization}
+                    </p>
                   </div>
 
-                  {/* Active / Hovered Milestone Structure Preview */}
-                  {activePreviewEntry && (
-                    <div className="rounded-2xl border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[#0D1421] p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-secondary)]">
-                          {hoveredId ? "Previewing Node" : "Selected Node"}
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--accent-tertiary)]">
-                          <Calendar className="h-3 w-3" />
-                          {activePreviewEntry.date}
-                        </span>
-                      </div>
-
-                      <h3 className="font-display mt-2 text-sm font-semibold text-white">
-                        {activePreviewEntry.title}
-                      </h3>
-                      <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
-                        {activePreviewEntry.organization}
-                      </p>
-                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[var(--text-muted)]">
-                        {activePreviewEntry.description}
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedEntry(activePreviewEntry)}
-                        className="btn-nexus-primary mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 font-mono text-xs font-semibold"
-                      >
-                        <Layers className="h-3.5 w-3.5" />
-                        <span>
-                          {activePreviewEntry.certificateImage
-                            ? "Open Structure & Certificate"
-                            : "Open Milestone Structure"}
-                        </span>
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEntry(activePreviewEntry)}
+                    className="btn-nexus-primary inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-mono text-xs font-semibold"
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    <span>
+                      {activePreviewEntry.certificateImage
+                        ? "Open Structure & Certificate"
+                        : "Open Milestone Structure"}
+                    </span>
+                  </button>
                 </div>
-
-                <p className="mt-4 font-mono text-[10px] text-[var(--text-subtle)]">
-                  Click any circular node on the roadmap to inspect full details
-                  and high-resolution certificate proof.
-                </p>
-              </div>
+              )}
             </div>
           </div>
         </MotionReveal>
@@ -612,7 +738,6 @@ export function TimelineSection() {
 
               {/* Split Content: Structured Breakdown Left + Respective Certificate Right */}
               <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">
-                {/* Left Column: Structured Credential Breakdown */}
                 <div className="space-y-4 overflow-y-auto border-b border-[var(--border-glass)] bg-[#0A0F1A] p-5 lg:col-span-5 lg:border-r lg:border-b-0">
                   <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421] p-4">
                     <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
@@ -660,7 +785,6 @@ export function TimelineSection() {
                   )}
                 </div>
 
-                {/* Right Column: Respective Certificate Image Preview */}
                 <div className="flex flex-col justify-between overflow-y-auto bg-black/50 p-5 lg:col-span-7">
                   <div className="flex flex-1 items-center justify-center rounded-2xl border border-[var(--border-glass)] bg-[#060911] p-3 sm:p-5">
                     {selectedEntry.certificateImage ? (
@@ -687,7 +811,6 @@ export function TimelineSection() {
                     )}
                   </div>
 
-                  {/* Modal Footer Controls */}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-4">
                     <div className="flex flex-wrap items-center gap-2.5">
                       {selectedEntry.verifyUrl && (
