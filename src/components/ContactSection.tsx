@@ -5,7 +5,6 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
-  ChevronRight,
   Copy,
   Loader2,
   Mail,
@@ -164,25 +163,22 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
   return (
     <section id="contact" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-6 sm:p-10 lg:p-12">
+        <div className="resq-surface-card relative overflow-hidden rounded-3xl border border-[var(--border-glass)] p-6 sm:p-10 lg:p-14">
+          {/* Resq Vertical Spotlight Core Flare */}
           <div
             aria-hidden="true"
-            className="bg-cerbo-dots pointer-events-none absolute -top-6 -right-6 h-48 w-64 opacity-45 [mask-image:radial-gradient(closest-side,black,transparent)]"
+            className="resq-bottom-beam pointer-events-none absolute inset-x-0 bottom-0 h-80 opacity-65"
           />
 
           <MotionReveal>
-            <div className="mb-10 text-center">
-              <span className="pill-cerbo-eyebrow inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide">
-                <Send className="h-3.5 w-3.5" />
-                04 / Get In Touch
-              </span>
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
-                Ready to{" "}
-                <span className="text-[var(--text-muted)]">
-                  build together?
-                </span>
+            <div className="relative z-10 mb-10 text-center">
+              <p className="text-sm font-medium tracking-tight text-[var(--text-muted)]">
+                manoj<span className="text-[var(--accent-secondary)]">.io</span>
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
+                Let&apos;s Build Something Impactful
               </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--text-muted)] sm:text-base">
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
                 Open to software engineering internships, hackathon teams, and
                 full-stack or AI engineering collaborations.
               </p>
@@ -406,19 +402,17 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="btn-cerbo-primary inline-flex items-center gap-3 rounded-full py-2 pr-2 pl-5 text-sm font-semibold transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
+                    className="btn-resq-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-75"
                   >
                     {isSubmitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span className="pr-2">Sending...</span>
+                        <span>Sending...</span>
                       </>
                     ) : (
                       <>
+                        <Send className="h-3.5 w-3.5" />
                         <span>Send Message</span>
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[var(--accent-primary)]">
-                          <ChevronRight className="h-4 w-4" />
-                        </span>
                       </>
                     )}
                   </button>

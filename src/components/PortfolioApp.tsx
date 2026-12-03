@@ -29,7 +29,7 @@ interface ToastState {
  * skill-to-project highlighting, command palette, resume modal, and toasts.
  */
 export function PortfolioApp() {
-  const [activeTheme, setActiveTheme] = useState<ThemeId>("cerbo");
+  const [activeTheme, setActiveTheme] = useState<ThemeId>("resq");
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -139,78 +139,58 @@ export function PortfolioApp() {
           <ContactSection onShowToast={showToast} />
         </main>
 
-        {/* Cerbo-style Oversized Wordmark Footer */}
-        <footer className="border-t border-[var(--border-glass)] bg-[var(--bg-canvas)] pt-10 pb-12">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            {/* Top link row */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-glass)] pb-6 font-mono text-xs text-[var(--text-muted)]">
-              <div className="flex flex-wrap items-center gap-5">
-                <a href="#overview" className="hover:text-[var(--text-primary)]">
-                  Overview
-                </a>
-                <a href="#skills" className="hover:text-[var(--text-primary)]">
-                  Skills
-                </a>
-                <a href="#projects" className="hover:text-[var(--text-primary)]">
-                  Projects
-                </a>
-                <a
-                  href="#experience"
-                  className="hover:text-[var(--text-primary)]"
-                >
-                  Timeline
-                </a>
-                <a href="#contact" className="hover:text-[var(--text-primary)]">
-                  Contact
-                </a>
-              </div>
+        {/* Resq-style Ultra-Minimal Single-Row Footer */}
+        <footer className="border-t border-[var(--border-glass)] bg-[var(--bg-canvas)] py-8">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-[var(--text-muted)] sm:flex-row sm:px-6">
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              <a href="#overview" className="transition-colors hover:text-[var(--text-primary)]">
+                Overview
+              </a>
+              <a href="#skills" className="transition-colors hover:text-[var(--text-primary)]">
+                Platform
+              </a>
+              <a href="#projects" className="transition-colors hover:text-[var(--text-primary)]">
+                Systems
+              </a>
+              <a href="#experience" className="transition-colors hover:text-[var(--text-primary)]">
+                Credentials
+              </a>
+            </div>
 
+            <div className="flex items-center gap-2 text-[11px] text-[var(--text-subtle)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span>{portfolioData.personal.displayName} · {portfolioData.personal.location}</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-5">
               <button
                 type="button"
                 onClick={() => setResumeOpen(true)}
-                className="rounded-full border border-[var(--border-glass)] px-3.5 py-1 text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                className="transition-colors hover:text-[var(--text-primary)]"
               >
-                Print / Save Resume PDF
+                Resume PDF
               </button>
-            </div>
-
-            {/* Bottom massive lowercase wordmark + Follow/Connect icons */}
-            <div className="mt-8 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-5xl font-extrabold tracking-tight lowercase text-[var(--text-primary)] sm:text-7xl">
-                  manoj hk
-                </p>
-                <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
-                  {portfolioData.personal.role} ·{" "}
-                  {portfolioData.personal.location}
-                </p>
-              </div>
-
-              <div className="flex flex-col items-start gap-2.5 sm:items-end">
-                <span className="font-mono text-xs text-[var(--text-muted)]">
-                  Follow &amp; Connect
-                </span>
-                <div className="flex items-center gap-2.5">
-                  <a
-                    href={portfolioData.personal.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-                  >
-                    <GithubIcon className="h-4 w-4" />
-                  </a>
-                  <a
-                    href={portfolioData.personal.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-secondary)] hover:text-[var(--accent-secondary)]"
-                  >
-                    <LinkedinIcon className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
+              <a
+                href={portfolioData.personal.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text-primary)]"
+              >
+                <GithubIcon className="h-3.5 w-3.5" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={portfolioData.personal.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text-primary)]"
+              >
+                <LinkedinIcon className="h-3.5 w-3.5" />
+                <span>LinkedIn</span>
+              </a>
+              <a href="#contact" className="transition-colors hover:text-[var(--text-primary)]">
+                Contact
+              </a>
             </div>
           </div>
         </footer>

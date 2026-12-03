@@ -133,16 +133,11 @@ export function TimelineSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <MotionReveal>
           <div className="mb-10 text-center">
-            <span className="pill-cerbo-eyebrow inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide">
-              <Award className="h-3.5 w-3.5" />
-              03 / Experience, Certifications &amp; Workshops
-            </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
-              Credentials &amp;{" "}
-              <span className="text-[var(--text-muted)]">milestones</span>
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-5xl">
+              Credentials &amp; verified milestones
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--text-muted)] sm:text-base">
-              Click any credential card with a certificate badge to view the
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+              Click any verified credential card to open the high-resolution
               certificate and official verification details.
             </p>
 
@@ -155,14 +150,21 @@ export function TimelineSection() {
                     type="button"
                     onClick={() => setFilter(option)}
                     className={[
-                      "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors",
+                      "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors",
                       active
-                        ? "border-[rgba(var(--accent-primary-rgb),0.6)] bg-[var(--bg-surface-elevated)] font-medium text-[var(--text-primary)] shadow-[0_0_20px_-6px_rgba(var(--accent-primary-rgb),0.55)]"
-                        : "border-[var(--border-glass)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-glass-hover)] hover:text-[var(--text-primary)]",
+                        ? "btn-resq-primary border-transparent text-white"
+                        : "border-[var(--border-glass)] bg-[#090B16]/85 text-[var(--text-muted)] hover:border-[var(--border-glass-hover)] hover:text-white",
                     ].join(" ")}
                   >
                     <span>{option}</span>
-                    <span className="rounded-full bg-black/40 px-1.5 py-0.5 text-[10px] text-[var(--accent-secondary)]">
+                    <span
+                      className={[
+                        "rounded-full px-1.5 py-0.5 text-[10px]",
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-white/[0.06] text-[var(--accent-secondary)]",
+                      ].join(" ")}
+                    >
                       {counts[option]}
                     </span>
                   </button>

@@ -1,4 +1,5 @@
 export type ThemeId =
+  | "resq"
   | "cerbo"
   | "solar-ember"
   | "cyber-violet"
@@ -13,6 +14,13 @@ export interface PortfolioTheme {
 }
 
 export const PORTFOLIO_THEMES: PortfolioTheme[] = [
+  {
+    id: "resq",
+    name: "Resq Obsidian",
+    shortName: "Resq",
+    description: "Obsidian Black · Electric Indigo · Periwinkle & Magenta",
+    swatches: ["#3E4CF7", "#7380FF", "#E82E6F"],
+  },
   {
     id: "cerbo",
     name: "Cerbo Classic",

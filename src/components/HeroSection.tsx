@@ -1,383 +1,572 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
-  ArrowRight,
-  Cloud,
-  Code2,
-  Cpu,
+  ArrowUpRight,
+  Bell,
   FileText,
-  GraduationCap,
-  MapPin,
+  Search,
+  Sparkles,
   Terminal,
 } from "lucide-react";
 import { portfolioData, type ProjectItem } from "@/data/portfolio";
-import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { DeveloperTerminal } from "./DeveloperTerminal";
 import { MagneticWrap } from "./MagneticButton";
 import { MotionReveal } from "./MotionReveal";
 
-const CYCLING_ROLES = [
-  "Full-Stack Engineer",
-  "AI & RAG Developer",
-  "DevOps & Systems Builder",
-] as const;
-
-const S_CURVE_DOMAINS = [
-  {
-    id: "dom-lang",
-    title: "Languages",
-    detail: "Python · Java · SQL · C",
-    skill: "Python",
-    align: "left" as const,
-  },
-  {
-    id: "dom-web",
-    title: "Backend & APIs",
-    detail: "Spring Boot · Flask · Servlets",
-    skill: "Spring Boot",
-    align: "right" as const,
-  },
-  {
-    id: "dom-devops",
-    title: "DevOps & Cloud",
-    detail: "Git & GitHub · Automation · AWS",
-    skill: "DevOps",
-    align: "left" as const,
-  },
-  {
-    id: "dom-dsa",
-    title: "Problem Solving",
-    detail: "LeetCode DSA · H2 & MySQL",
-    skill: "SQL",
-    align: "right" as const,
-  },
-];
-
 interface HeroSectionProps {
   onOpenResume: () => void;
   onSelectProject: (project: ProjectItem) => void;
-  onSelectSkill: (skill: string) => void;
+  onSelectSkill: (skill: string | null) => void;
 }
 
+type ConsoleTab = "overview" | "systems" | "terminal";
+type VelocityWindow = "12m" | "30d" | "7d";
+
+const CONSOLE_CAPSULES = [
+  { label: "Full-Stack", pct: 25, tone: "bg-white text-[#11131A]" },
+  {
+    label: "AI / ML",
+    pct: 20,
+    tone: "bg-[var(--accent-tertiary)] text-white",
+  },
+  {
+    label: "Cloud & DevOps",
+    pct: 40,
+    tone: "bg-white/15 text-[var(--text-secondary)]",
+  },
+  {
+    label: "DSA & Java",
+    pct: 15,
+    tone: "bg-white/10 text-[var(--text-muted)]",
+  },
+] as const;
+
+const CONSTELLATION_PILLS = [
+  { label: "All systems stable", accent: true, x: "left-[4%]", y: "top-[18%]", rot: "-rotate-3" },
+  { label: "End-to-end builds", accent: false, x: "left-[38%]", y: "top-[6%]", rot: "rotate-2" },
+  { label: "Sub-second latency", accent: false, x: "left-[56%]", y: "top-[42%]", rot: "-rotate-2" },
+  { label: "CI/CD & DevOps", accent: false, x: "left-[14%]", y: "top-[64%]", rot: "rotate-3" },
+  { label: "Verified credentials", accent: false, x: "left-[44%]", y: "top-[76%]", rot: "-rotate-1" },
+] as const;
+
 /**
- * Cerbo-inspired centered Hero composition, dotted perspective grids,
- * serpentine red-orange S-curve domains, and oversized mixed-media statement banner.
+ * Resq-inspired centered Hero with volumetric diagonal beam, peeking Telemetry Dashboard,
+ * and dark constellation problem-statement banner.
  */
 export function HeroSection({
   onOpenResume,
   onSelectProject,
   onSelectSkill,
 }: HeroSectionProps) {
-  const { personal, education } = portfolioData;
-  const primaryEdu = education[0];
+  const [consoleTab, setConsoleTab] = useState<ConsoleTab>("overview");
+  const [velocityWindow, setVelocityWindow] = useState<VelocityWindow>("30d");
 
   const { scrollY } = useScroll();
-  const stageParallaxY = useTransform(scrollY, [0, 750], [0, -24]);
-  const gridParallaxY = useTransform(scrollY, [0, 750], [0, 40]);
+  const beamY = useTransform(scrollY, [0, 600], [0, 56]);
+  const consoleY = useTransform(scrollY, [0, 600], [0, 18]);
 
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [charCount, setCharCount] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const { personal, projects, certifications } = portfolioData;
 
-  useEffect(() => {
-    const currentRole = CYCLING_ROLES[roleIndex];
-
-    const delay = isDeleting
-      ? 35
-      : charCount === currentRole.length
-        ? 1700
-        : 62;
-
-    const timer = window.setTimeout(() => {
-      if (!isDeleting && charCount < currentRole.length) {
-        setCharCount((c) => c + 1);
-      } else if (!isDeleting && charCount === currentRole.length) {
-        setIsDeleting(true);
-      } else if (isDeleting && charCount > 0) {
-        setCharCount((c) => c - 1);
-      } else {
-        setIsDeleting(false);
-        setRoleIndex((idx) => (idx + 1) % CYCLING_ROLES.length);
-      }
-    }, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [charCount, isDeleting, roleIndex]);
-
-  const typedRole = CYCLING_ROLES[roleIndex].slice(0, charCount);
-
-  const scrollToProjects = () => {
+  const jumpToProjectsWithSkill = (skill: string) => {
+    onSelectSkill(skill);
     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
   };
+
+  const chartSeries =
+    velocityWindow === "12m"
+      ? {
+          indigo: "M 12 108 C 58 92, 92 52, 148 56 C 202 60, 238 22, 292 28 C 335 32, 362 18, 392 12",
+          magenta: "M 12 118 C 66 105, 112 88, 168 92 C 224 96, 256 64, 308 58 C 344 54, 372 44, 392 38",
+          tooltipDate: "Sept 2026",
+          tooltipCount: "14 builds & certs",
+        }
+      : velocityWindow === "7d"
+        ? {
+            indigo: "M 12 96 C 64 82, 108 42, 162 48 C 214 54, 248 24, 304 30 C 344 34, 368 20, 392 16",
+            magenta: "M 12 112 C 62 98, 108 78, 162 84 C 216 90, 254 58, 306 54 C 342 50, 370 46, 392 42",
+            tooltipDate: "This Week",
+            tooltipCount: "Daily DSA & UI",
+          }
+        : {
+            indigo: "M 12 104 C 54 114, 92 36, 148 48 C 202 60, 242 18, 296 34 C 338 46, 366 22, 392 18",
+            magenta: "M 12 122 C 62 110, 116 68, 168 74 C 220 80, 252 46, 304 52 C 342 56, 368 48, 392 44",
+            tooltipDate: "Sept 2026",
+            tooltipCount: "6 credentials verified",
+          };
 
   return (
     <section
       id="overview"
-      className="relative scroll-mt-24 overflow-hidden pt-28 pb-12 sm:pt-36 sm:pb-16"
+      className="relative scroll-mt-24 overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24"
     >
-      {/* Subtle Ambient Orbs (Cerbo Red-Orange + Cyan) */}
+      {/* Volumetric diagonal top-left beam + cosmic specks */}
       <motion.div
+        style={{ y: beamY }}
         aria-hidden="true"
-        style={{
-          y: gridParallaxY,
-          background:
-            "radial-gradient(circle at 50% 45%, rgba(var(--accent-primary-rgb), 0.16), rgba(var(--accent-secondary-rgb), 0.08) 45%, transparent 72%)",
-        }}
-        className="animate-aurora pointer-events-none absolute -top-24 left-1/2 h-[440px] w-[780px] rounded-full blur-3xl"
+        className="resq-hero-beam pointer-events-none absolute inset-x-0 top-0 h-[620px]"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 1. CENTERED CERBO HERO */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto flex max-w-3xl flex-col items-center text-center"
-        >
-          {/* Status + Typewriter Pill */}
-          <div className="mb-6 flex flex-wrap items-center justify-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-tertiary)] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-tertiary)]" />
-              </span>
-              <span>{personal.availability}</span>
-            </span>
+        {/* Top Centered Editorial Hero Copy */}
+        <div className="mx-auto max-w-3xl text-center">
+          <MotionReveal delay={0.04}>
+            <h1 className="text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-6xl sm:leading-[1.06]">
+              <span className="text-[var(--accent-secondary)]">Ship fast</span>{" "}
+              <span>when</span>
+              <span className="block">systems scale</span>
+            </h1>
+          </MotionReveal>
 
-            <span className="inline-flex min-w-[215px] items-center justify-center gap-1.5 rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-mono text-[11px] text-[var(--text-primary)]">
-              <span className="text-[var(--accent-primary)]">&gt;</span>
-              <span>{typedRole}</span>
-              <span
-                aria-hidden="true"
-                className="inline-block h-3.5 w-[2px] animate-pulse bg-[var(--accent-primary)]"
-              />
-            </span>
-          </div>
-
-          <h1 className="text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[4.25rem] lg:leading-[1.06]">
-            {personal.displayName}
-            <span className="mt-1 block text-2xl font-semibold text-[var(--text-muted)] sm:text-3xl lg:text-4xl">
-              {personal.role}
-            </span>
-          </h1>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-xs text-[var(--text-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              {personal.location}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <GraduationCap className="h-3.5 w-3.5 text-[var(--accent-tertiary)]" />
-              {primaryEdu.institution}
-            </span>
-          </div>
-
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-            {personal.summary}
-          </p>
-
-          {/* Centered Cerbo Pill CTAs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <MagneticWrap>
-              <button
-                type="button"
-                onClick={scrollToProjects}
-                className="btn-cerbo-primary inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold"
-              >
-                <span>Explore Projects</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </MagneticWrap>
-
-            <MagneticWrap strength={0.18}>
-              <button
-                type="button"
-                onClick={onOpenResume}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-glass-hover)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-secondary)] hover:text-[var(--text-primary)]"
-              >
-                <FileText className="h-4 w-4 text-[var(--accent-tertiary)]" />
-                <span>Interactive Resume</span>
-              </button>
-            </MagneticWrap>
-
-            <MagneticWrap strength={0.2}>
-              <a
-                href={personal.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
-              >
-                <GithubIcon className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span>GitHub</span>
-              </a>
-            </MagneticWrap>
-
-            <MagneticWrap strength={0.2}>
-              <a
-                href={personal.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-tertiary)] hover:text-[var(--text-primary)]"
-              >
-                <LinkedinIcon className="h-4 w-4 text-[var(--accent-tertiary)]" />
-                <span>LinkedIn</span>
-              </a>
-            </MagneticWrap>
-          </div>
-        </motion.div>
-
-        {/* Centered Hero Preview Stage flanked by Cerbo Red-Orange Dotted Grids */}
-        <motion.div
-          style={{ y: stageParallaxY }}
-          initial={{ opacity: 0, y: 26 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto mt-12 max-w-4xl"
-        >
-          {/* Left & Right Flanking Dotted Perspective Grids */}
-          <div
-            aria-hidden="true"
-            className="bg-cerbo-dots pointer-events-none absolute -top-6 -left-8 hidden h-56 w-56 -skew-y-6 rounded-2xl opacity-75 md:block"
-            style={{
-              maskImage:
-                "radial-gradient(circle at center, black 35%, transparent 75%)",
-              WebkitMaskImage:
-                "radial-gradient(circle at center, black 35%, transparent 75%)",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="bg-cerbo-dots pointer-events-none absolute -right-8 -bottom-6 hidden h-56 w-56 skew-y-6 rounded-2xl opacity-75 md:block"
-            style={{
-              maskImage:
-                "radial-gradient(circle at center, black 35%, transparent 75%)",
-              WebkitMaskImage:
-                "radial-gradient(circle at center, black 35%, transparent 75%)",
-            }}
-          />
-
-          {/* Glowing Cyan & Red-Orange Prism Halo */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-6 left-1/2 h-24 w-3/4 -translate-x-1/2 rounded-full blur-2xl"
-            style={{
-              background:
-                "linear-gradient(90deg, rgba(var(--accent-tertiary-rgb), 0.25), rgba(var(--accent-primary-rgb), 0.28), rgba(var(--accent-secondary-rgb), 0.22))",
-            }}
-          />
-
-          <div className="relative z-10">
-            <DeveloperTerminal
-              onOpenResume={onOpenResume}
-              onSelectProject={onSelectProject}
-              onSelectSkill={onSelectSkill}
-            />
-          </div>
-        </motion.div>
-
-        {/* 2. CERBO SERPENTINE S-CURVE FOUR KEY DOMAINS */}
-        <MotionReveal className="mt-24 sm:mt-32">
-          <div className="mb-10 max-w-lg">
-            <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Engineering across four key domains
-            </h2>
-            <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
-              Click any milestone node along the path to filter related projects
+          <MotionReveal delay={0.1}>
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+              {personal.tagline} Complete end-to-end engineering across Python,
+              Java, Spring Boot, AI workflows, and cloud automation.
             </p>
-          </div>
+          </MotionReveal>
 
-          <div className="relative">
-            {/* Desktop Serpentine SVG S-Curve */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1000 320"
-              fill="none"
-              className="pointer-events-none hidden w-full md:block"
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <linearGradient
-                  id="cerbo-scurve"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="100%"
+          {/* Dual Pill CTA Row with Cosmic Sparkles on Primary Button */}
+          <MotionReveal delay={0.16}>
+            <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3.5">
+              <MagneticWrap strength={0.22}>
+                <a
+                  href="#projects"
+                  className="btn-resq-primary relative inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
                 >
-                  <stop offset="0%" stopColor="var(--accent-primary)" />
-                  <stop offset="55%" stopColor="var(--accent-primary)" />
-                  <stop offset="100%" stopColor="var(--accent-tertiary)" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M 110 46 H 790 C 905 46, 905 156, 790 156 H 210 C 95 156, 95 270, 210 270 H 890"
-                stroke="url(#cerbo-scurve)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                opacity="0.9"
-              />
-            </svg>
+                  <Sparkles className="h-3.5 w-3.5 text-white/90" />
+                  <span>Explore Projects</span>
+                </a>
+              </MagneticWrap>
 
-            {/* 4 Interactive Domain Nodes (Responsive grid on mobile, positioned along the curve on md+) */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-6 md:-mt-10">
-              {S_CURVE_DOMAINS.map((domain, idx) => (
+              <MagneticWrap strength={0.2}>
                 <button
-                  key={domain.id}
                   type="button"
-                  onClick={() => {
-                    onSelectSkill(domain.skill);
-                    document
-                      .getElementById("projects")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="group relative flex flex-col items-start rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-5 text-left transition-all hover:-translate-y-1 hover:border-[var(--accent-primary)]"
+                  onClick={onOpenResume}
+                  className="btn-resq-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
                 >
-                  {/* Glowing White-Cored Node Ring */}
-                  <div className="mb-4 flex w-full items-center justify-between">
-                    <span className="relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--accent-primary)] bg-[var(--bg-canvas)] shadow-[0_0_16px_rgba(var(--accent-primary-rgb),0.75)]">
-                      <span className="h-2 w-2 rounded-full bg-white" />
-                    </span>
-                    <span className="font-mono text-[11px] text-[var(--text-subtle)] group-hover:text-[var(--accent-primary)]">
-                      0{idx + 1}
-                    </span>
+                  <FileText className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                  <span>View Resume PDF</span>
+                </button>
+              </MagneticWrap>
+            </div>
+          </MotionReveal>
+        </div>
+
+        {/* Centerpiece Peeking Telemetry Dashboard Frame */}
+        <MotionReveal delay={0.22} className="mt-14">
+          <motion.div
+            style={{ y: consoleY }}
+            className="relative mx-auto max-w-5xl rounded-2xl border border-[var(--border-glass-hover)] bg-[#0B0D14] p-3 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95),0_0_55px_-16px_rgba(var(--accent-primary-rgb),0.45)] sm:p-5"
+          >
+            {/* Top-left bright specular corner rim flare */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-px left-6 h-[2px] w-44 bg-gradient-to-r from-white/90 via-[var(--accent-secondary)] to-transparent blur-[0.5px]"
+            />
+
+            {/* Dashboard Inner Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3.5">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold tracking-tight text-white">
+                  manoj<span className="text-[var(--accent-secondary)]">.io</span>
+                </span>
+                <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-[var(--text-muted)] sm:inline-block">
+                  {personal.availability}
+                </span>
+              </div>
+
+              {/* Segmented View Nav */}
+              <div className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 text-[11px]">
+                {(
+                  [
+                    { id: "overview", label: "Overview" },
+                    { id: "systems", label: "Systems" },
+                    { id: "terminal", label: "Interactive Shell" },
+                  ] as const
+                ).map((tab) => {
+                  const active = consoleTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setConsoleTab(tab.id)}
+                      className={[
+                        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors",
+                        active
+                          ? "bg-[#191E31] text-white shadow-sm"
+                          : "text-[var(--text-muted)] hover:text-white",
+                      ].join(" ")}
+                    >
+                      {tab.id === "terminal" && <Terminal className="h-3 w-3" />}
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Utility Icons + Avatar */}
+              <div className="hidden items-center gap-2 sm:flex">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-[var(--text-muted)]">
+                  <Search className="h-3.5 w-3.5" />
+                </span>
+                <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-[var(--text-muted)]">
+                  <Bell className="h-3.5 w-3.5" />
+                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-[10px] font-bold text-[#090B16]">
+                  {personal.initials}
+                </span>
+              </div>
+            </div>
+
+            {consoleTab === "terminal" ? (
+              <div className="pt-4">
+                <DeveloperTerminal
+                  onOpenResume={onOpenResume}
+                  onSelectProject={onSelectProject}
+                  onSelectSkill={onSelectSkill}
+                />
+              </div>
+            ) : consoleTab === "systems" ? (
+              <div className="grid grid-cols-1 gap-3 pt-4 md:grid-cols-3">
+                {projects.slice(0, 3).map((project) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    onClick={() => onSelectProject(project)}
+                    className="group rounded-xl border border-white/[0.08] bg-[#121521] p-4 text-left transition-colors hover:border-[rgba(var(--accent-secondary-rgb),0.45)] hover:bg-[#161B2E]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        {project.status}
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                    </div>
+                    <p className="mt-2.5 text-sm font-semibold text-white">
+                      {project.shortTitle}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">
+                      {project.summary}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="pt-4">
+                {/* Greeting + Capsule Progress Meters + Right KPIs */}
+                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                  <div className="flex-1">
+                    <p className="text-lg font-medium tracking-tight text-white sm:text-xl">
+                      Welcome in,{" "}
+                      <span className="text-[var(--text-muted)]">
+                        {personal.displayName}
+                      </span>
+                    </p>
+
+                    {/* 4 Horizontal Capsule Meters */}
+                    <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                      {CONSOLE_CAPSULES.map((item) => (
+                        <div key={item.label} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+                            <span className="truncate">{item.label}</span>
+                            <span>{item.pct}%</span>
+                          </div>
+                          <div
+                            className={`flex h-6 items-center rounded-full px-2.5 text-[10px] font-semibold ${item.tone}`}
+                          >
+                            <span>{item.pct}%</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  <h3 className="text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                    {domain.title}
-                  </h3>
-                  <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
-                    {domain.detail}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
+                  {/* 3 Tabular KPI Metrics */}
+                  <div className="grid grid-cols-3 gap-4 border-t border-white/[0.06] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+                    <div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-2xl font-medium tracking-tight tabular-nums text-white sm:text-3xl">
+                          {projects.length}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
+                          <span className="h-1 w-1 rounded-full bg-emerald-400" />
+                          +100%
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                        Shipped builds
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-2xl font-medium tracking-tight tabular-nums text-white sm:text-3xl">
+                          {certifications.length}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
+                          <span className="h-1 w-1 rounded-full bg-emerald-400" />
+                          Verified
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                        Certificates
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-2xl font-medium tracking-tight tabular-nums text-white sm:text-3xl">
+                          5th
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-400">
+                          <span className="h-1 w-1 rounded-full bg-rose-400" />
+                          BIT
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                        Sem · B.E. ISE
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom 3-Column Telemetry Bento Inside Console */}
+                <div className="mt-5 grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+                  {/* Left: Summary Status Rows */}
+                  <div className="rounded-xl border border-white/[0.07] bg-[#121521] p-4 lg:col-span-3">
+                    <p className="text-xs font-medium text-white">Summary</p>
+                    <div className="mt-3 space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => jumpToProjectsWithSkill("Python")}
+                        className="flex w-full items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2 text-xs transition-colors hover:border-[rgba(var(--accent-secondary-rgb),0.4)]"
+                      >
+                        <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+                          <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+                          Python &amp; AI
+                        </span>
+                        <span className="font-mono text-[11px] text-white">2</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => jumpToProjectsWithSkill("Java")}
+                        className="flex w-full items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2 text-xs transition-colors hover:border-emerald-400/40"
+                      >
+                        <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                          Java &amp; Spring
+                        </span>
+                        <span className="font-mono text-[11px] text-white">2</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          document
+                            .getElementById("experience")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="flex w-full items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2 text-xs transition-colors hover:border-[rgba(var(--accent-tertiary-rgb),0.45)]"
+                      >
+                        <span className="flex items-center gap-2 text-[var(--text-secondary)]">
+                          <span className="h-2 w-2 rounded-full bg-[var(--accent-tertiary)]" />
+                          Verified Certs
+                        </span>
+                        <span className="font-mono text-[11px] text-white">
+                          {certifications.length}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Center: Dual-Spline Engineering Velocity SVG Chart */}
+                  <div className="rounded-xl border border-white/[0.07] bg-[#121521] p-4 lg:col-span-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-white">
+                        Engineering velocity
+                      </p>
+                      <div className="flex items-center gap-1 text-[10px]">
+                        {(
+                          [
+                            { id: "12m", label: "12 months" },
+                            { id: "30d", label: "30 days" },
+                            { id: "7d", label: "1 week" },
+                          ] as const
+                        ).map((w) => (
+                          <button
+                            key={w.id}
+                            type="button"
+                            onClick={() => setVelocityWindow(w.id)}
+                            className={[
+                              "rounded-full px-2.5 py-0.5 transition-colors",
+                              velocityWindow === w.id
+                                ? "bg-white/15 font-semibold text-white"
+                                : "text-[var(--text-muted)] hover:text-white",
+                            ].join(" ")}
+                          >
+                            {w.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="relative mt-3 h-36 w-full">
+                      <svg
+                        viewBox="0 0 404 136"
+                        className="h-full w-full overflow-visible"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <filter id="resqGlow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="3" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                          </filter>
+                        </defs>
+                        {/* Horizontal subtle grid lines */}
+                        {[24, 54, 84, 114].map((y) => (
+                          <line
+                            key={y}
+                            x1="8"
+                            y1={y}
+                            x2="396"
+                            y2={y}
+                            stroke="rgba(255,255,255,0.06)"
+                            strokeWidth="1"
+                          />
+                        ))}
+                        {/* Magenta telemetry spline */}
+                        <path
+                          d={chartSeries.magenta}
+                          fill="none"
+                          stroke="#E82E6F"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                        />
+                        {/* Electric Indigo primary spline */}
+                        <path
+                          d={chartSeries.indigo}
+                          fill="none"
+                          stroke="#4A56FF"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          filter="url(#resqGlow)"
+                        />
+                        {/* Glowing focal point */}
+                        <circle
+                          cx="248"
+                          cy="30"
+                          r="4.5"
+                          fill="#FFFFFF"
+                          stroke="#4A56FF"
+                          strokeWidth="2.5"
+                        />
+                      </svg>
+
+                      {/* Floating Resq-style graph tooltip */}
+                      <div className="pointer-events-none absolute top-1 left-[48%] rounded-lg border border-white/15 bg-[#181D31]/95 px-2.5 py-1 shadow-xl">
+                        <p className="text-[10px] font-semibold text-white">
+                          {chartSeries.tooltipDate}
+                        </p>
+                        <p className="text-[10px] text-[var(--accent-secondary)]">
+                          {chartSeries.tooltipCount}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right: Featured Electric-Indigo Core Track Card */}
+                  <div className="resq-indigo-panel relative flex flex-col justify-between overflow-hidden rounded-xl border border-white/20 p-4 lg:col-span-3">
+                    <div>
+                      <p className="text-xs font-semibold text-white">
+                        Focus Stack
+                      </p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-indigo-100/85">
+                        Click a live stack tag below to isolate matching builds.
+                      </p>
+                    </div>
+
+                    <div className="relative mt-4 flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => jumpToProjectsWithSkill("Flask")}
+                        className="flex w-fit -rotate-2 items-center gap-2 rounded-lg bg-white px-3 py-1.5 text-[11px] font-semibold text-[#11131A] shadow-lg transition-transform hover:scale-105"
+                      >
+                        <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+                        <span>Priority · AI &amp; Flask</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => jumpToProjectsWithSkill("Spring Boot")}
+                        className="flex w-fit rotate-1 self-end items-center gap-2 rounded-lg bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#11131A] shadow-lg transition-transform hover:scale-105"
+                      >
+                        <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                        <span>Backend · Spring Boot</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </motion.div>
         </MotionReveal>
 
-        {/* 3. CERBO OVERSIZED MIXED-MEDIA STATEMENT BANNER */}
-        <MotionReveal className="mt-24 sm:mt-32">
-          <div className="rounded-3xl border border-[var(--border-glass)] bg-[var(--bg-surface)]/70 px-6 py-10 sm:px-10 sm:py-14">
-            <p className="text-2xl font-semibold leading-[1.35] tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[2.75rem]">
-              Building end-to-end{" "}
-              <span className="mx-1 inline-flex items-center gap-1.5 align-middle">
-                <span className="inline-flex h-9 w-9 -rotate-6 items-center justify-center rounded-xl border border-[var(--border-glass-hover)] bg-[var(--bg-surface-elevated)] text-[var(--accent-tertiary)] shadow-lg">
-                  <Code2 className="h-4 w-4" />
-                </span>
-                <span className="inline-flex h-9 w-9 rotate-3 items-center justify-center rounded-xl border border-[var(--border-glass-hover)] bg-[var(--bg-surface-elevated)] text-[var(--accent-secondary)] shadow-lg">
-                  <Cpu className="h-4 w-4" />
-                </span>
-                <span className="inline-flex h-9 w-9 -rotate-3 items-center justify-center rounded-xl border border-[var(--border-glass-hover)] bg-[var(--bg-surface-elevated)] text-[var(--accent-primary)] shadow-lg">
-                  <Cloud className="h-4 w-4" />
-                </span>
-              </span>{" "}
-              Python, Java &amp; SQL applications with{" "}
-              <span className="mx-1.5 inline-flex -rotate-3 items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-0.5 align-middle font-mono text-base font-bold text-white shadow-[0_6px_20px_-4px_rgba(var(--accent-primary-rgb),0.75)] sm:text-xl">
-                <Terminal className="h-4 w-4" />
-                hands-on
-              </span>{" "}
-              AI, Cloud &amp; DevOps skills.
-            </p>
+        {/* Problem Statement Banner with Vertical Network Constellation */}
+        <MotionReveal delay={0.28} className="mt-8">
+          <div className="resq-surface-card relative overflow-hidden rounded-3xl border border-[var(--border-glass)] px-6 py-8 sm:px-10 sm:py-10">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                  Complexity scales every day.
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                  Modern applications demand clean architecture from database
+                  queries to cloud deployments. {personal.summary.split("—")[0]}.
+                </p>
+              </div>
+
+              {/* Right: Glowing Network Tether Lines + Floating Tilted Status Pills */}
+              <div className="relative min-h-[190px] lg:col-span-7">
+                {/* Ambient vertical tether lines */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex justify-around opacity-40"
+                >
+                  {[0, 1, 2, 3].map((col) => (
+                    <div
+                      key={col}
+                      className="h-full w-px bg-gradient-to-b from-transparent via-[var(--accent-secondary)] to-transparent"
+                    />
+                  ))}
+                </div>
+
+                {CONSTELLATION_PILLS.map((pill) => (
+                  <div
+                    key={pill.label}
+                    className={`absolute ${pill.x} ${pill.y} ${pill.rot}`}
+                  >
+                    <div
+                      className={[
+                        "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium shadow-xl backdrop-blur-md",
+                        pill.accent
+                          ? "bg-[var(--accent-primary)] text-white shadow-[0_8px_24px_-4px_rgba(var(--accent-primary-rgb),0.75)]"
+                          : "border border-white/15 bg-[#111424]/90 text-[var(--text-secondary)]",
+                      ].join(" ")}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          pill.accent ? "bg-white" : "bg-[var(--accent-secondary)]"
+                        }`}
+                      />
+                      <span className="whitespace-nowrap">{pill.label}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </MotionReveal>
       </div>

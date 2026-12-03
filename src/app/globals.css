@@ -6,9 +6,35 @@
 }
 
 /* ==========================================================================
-   Theme 1 (Default): Cerbo Classic — Matte Charcoal + Red-Orange + Cobalt Blue
+   Theme 1 (Default): Resq Obsidian — Pitch Black + Electric Indigo + Magenta
    ========================================================================== */
 :root,
+[data-theme="resq"] {
+  color-scheme: dark;
+  --bg-canvas: #030306;
+  --bg-surface: #090b16;
+  --bg-surface-elevated: #0e1122;
+  --border-glass: rgba(140, 155, 255, 0.14);
+  --border-glass-hover: rgba(165, 180, 255, 0.34);
+
+  --accent-primary: #3e4cf7;
+  --accent-secondary: #7380ff;
+  --accent-tertiary: #e82e6f;
+  --accent-tertiary-deep: #c81e5a;
+
+  --accent-primary-rgb: 62, 76, 247;
+  --accent-secondary-rgb: 115, 128, 255;
+  --accent-tertiary-rgb: 232, 46, 111;
+
+  --text-primary: #ffffff;
+  --text-secondary: #e2e8f0;
+  --text-muted: #8e94a8;
+  --text-subtle: #646b80;
+}
+
+/* ==========================================================================
+   Theme 2: Cerbo Classic — Matte Charcoal + Red-Orange + Cobalt Blue
+   ========================================================================== */
 [data-theme="cerbo"] {
   color-scheme: dark;
   --bg-canvas: #141414;
@@ -122,41 +148,128 @@ body {
   transition: background-color 320ms ease, color 320ms ease;
 }
 
-/* Red-orange radial dotted perspective grids (Cerbo hero flanking pattern) */
-.bg-cerbo-dots {
-  background-image: radial-gradient(
-    rgba(var(--accent-primary-rgb), 0.32) 1.25px,
-    transparent 1.25px
-  );
-  background-size: 18px 18px;
+/* Volumetric diagonal hero light beam & vertical bottom spotlight flare */
+.resq-hero-beam {
+  background:
+    radial-gradient(
+      ellipse 70% 45% at 50% 0%,
+      rgba(var(--accent-primary-rgb), 0.22),
+      transparent 70%
+    ),
+    conic-gradient(
+      from 142deg at 14% -8%,
+      rgba(var(--accent-secondary-rgb), 0.22) 0deg,
+      rgba(var(--accent-primary-rgb), 0.1) 24deg,
+      transparent 52deg
+    );
 }
 
-/* Primary solid pill button style inspired by Cerbo */
-.btn-cerbo-primary {
-  background-color: var(--accent-primary);
+.resq-bottom-beam {
+  background: radial-gradient(
+    ellipse 52% 65% at 50% 100%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(var(--accent-secondary-rgb), 0.38) 26%,
+    rgba(var(--accent-primary-rgb), 0.18) 54%,
+    transparent 78%
+  );
+}
+
+/* Midnight navy glass container with internal radial sheen */
+.resq-surface-card {
+  background: radial-gradient(
+    circle at 18% 0%,
+    rgba(22, 27, 56, 0.85),
+    var(--bg-surface) 74%
+  );
+}
+
+/* Featured electric-indigo Bento gradient panel */
+.resq-indigo-panel {
+  background: linear-gradient(
+    155deg,
+    var(--accent-secondary) 0%,
+    var(--accent-primary) 54%,
+    #1b2294 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 24px 60px -18px rgba(var(--accent-primary-rgb), 0.55);
+}
+
+/* Glowing electric-indigo full-pill primary CTA */
+.btn-resq-primary {
+  background: linear-gradient(
+    180deg,
+    var(--accent-secondary) 0%,
+    var(--accent-primary) 100%
+  );
   color: #ffffff;
-  box-shadow: 0 10px 30px -8px rgba(var(--accent-primary-rgb), 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 34px -6px rgba(var(--accent-primary-rgb), 0.72);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-resq-primary:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 16px 40px -4px rgba(var(--accent-primary-rgb), 0.85);
+}
+
+/* Translucent glass secondary pill CTA */
+.btn-resq-glass {
+  background: rgba(16, 19, 36, 0.72);
+  color: var(--text-primary);
+  border: 1px solid var(--border-glass-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.btn-resq-glass:hover {
+  background: rgba(24, 28, 52, 0.9);
+  border-color: rgba(var(--accent-secondary-rgb), 0.55);
+}
+
+/* Kept aliases so shared pills adapt to Resq palette */
+.bg-cerbo-dots {
+  background-image: radial-gradient(
+    rgba(var(--accent-secondary-rgb), 0.28) 1.15px,
+    transparent 1.15px
+  );
+  background-size: 20px 20px;
+}
+
+.btn-cerbo-primary {
+  background: linear-gradient(
+    180deg,
+    var(--accent-secondary) 0%,
+    var(--accent-primary) 100%
+  );
+  color: #ffffff;
+  box-shadow: 0 12px 32px -6px rgba(var(--accent-primary-rgb), 0.65);
   transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
 }
 
 .btn-cerbo-primary:hover {
   filter: brightness(1.08);
-  box-shadow: 0 14px 36px -6px rgba(var(--accent-primary-rgb), 0.75);
+  box-shadow: 0 16px 38px -6px rgba(var(--accent-primary-rgb), 0.8);
 }
 
-/* Cerbo section eyebrow pill (Cobalt Blue) */
 .pill-cerbo-eyebrow {
-  background-color: var(--accent-secondary);
-  color: #ffffff;
+  background-color: rgba(var(--accent-primary-rgb), 0.16);
+  border: 1px solid rgba(var(--accent-secondary-rgb), 0.36);
+  color: var(--text-primary);
 }
 
-/* Subtle engineering dot-matrix & warm radial grid backdrop */
+/* Subtle cosmic telemetry dot-matrix backdrop */
 .bg-engineering-grid {
   background-image:
-    radial-gradient(rgba(255, 248, 235, 0.07) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255, 248, 235, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 248, 235, 0.02) 1px, transparent 1px);
-  background-size: 24px 24px, 72px 72px, 72px 72px;
+    radial-gradient(rgba(165, 180, 255, 0.075) 1px, transparent 1px),
+    linear-gradient(to right, rgba(140, 155, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(140, 155, 255, 0.018) 1px, transparent 1px);
+  background-size: 26px 26px, 76px 76px, 76px 76px;
   background-position: 0 0, 0 0, 0 0;
 }
 
