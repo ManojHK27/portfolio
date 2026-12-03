@@ -56,6 +56,9 @@ export interface TimelineEntry {
   date: string;
   description: string;
   tags: string[];
+  certificateImage?: string;
+  verifyUrl?: string;
+  credentialId?: string;
 }
 
 export interface CertificationItem {
@@ -64,6 +67,9 @@ export interface CertificationItem {
   issuer: string;
   date?: string;
   details?: string;
+  certificateImage?: string;
+  verifyUrl?: string;
+  credentialId?: string;
 }
 
 export interface WorkshopItem {
@@ -72,6 +78,7 @@ export interface WorkshopItem {
   organizer: string;
   date: string;
   description: string;
+  certificateImage?: string;
 }
 
 export const portfolioData = {
@@ -492,6 +499,7 @@ export const portfolioData = {
       issuer:
         "Department of Information Science and Engineering, Bangalore Institute of Technology",
       date: "Sep 28–30, 2026",
+      certificateImage: "/certificates/bit-cloud-computing-workshop.jpg",
     },
     {
       id: "cert-ms-linkedin",
@@ -499,24 +507,35 @@ export const portfolioData = {
       issuer: "Microsoft & LinkedIn Learning",
       date: "Sep 28, 2026",
       details: "Microsoft Copilot, Generative AI, Responsible AI",
+      certificateImage: "/certificates/microsoft-linkedin-genai.jpg",
+      credentialId:
+        "665e21d499e4e9a93b8627815665c6458b2cc1aceb4482cd2f16eff8ebda9155",
     },
     {
       id: "cert-ibm-genai",
       title: "Getting Started with Generative AI",
       issuer: "IBM SkillsBuild",
       date: "Completed Sep 27, 2026",
+      certificateImage: "/certificates/ibm-generative-ai.jpg",
+      credentialId: "PLAN-BAEFCCAAD520",
     },
     {
       id: "cert-great-learning-devops",
       title: "Introduction to DevOps",
       issuer: "Great Learning",
       date: "Completed Sep 26, 2026",
+      certificateImage: "/certificates/great-learning-devops.jpg",
+      verifyUrl: "https://www.mygreatlearning.com/certificate/GHJAMSAJ",
+      credentialId: "GHJAMSAJ",
     },
     {
       id: "cert-ibm-ai",
       title: "Getting Started with Artificial Intelligence",
       issuer: "IBM SkillsBuild",
       date: "Issued Mar 26, 2026",
+      certificateImage: "/certificates/ibm-artificial-intelligence.jpg",
+      verifyUrl:
+        "https://www.credly.com/badges/d4e4c2d8-ae54-4486-b133-4d495cf38777",
     },
     {
       id: "cert-aicte",
@@ -534,6 +553,7 @@ export const portfolioData = {
       date: "Sep 28–30, 2026",
       description:
         "3-day workshop on cloud concepts and AWS-based application development.",
+      certificateImage: "/certificates/bit-cloud-computing-workshop.jpg",
     },
     {
       id: "ws-nism-quiz",
@@ -541,6 +561,7 @@ export const portfolioData = {
       organizer: "Organized by NISM (SEBI)",
       date: "2026",
       description: "Participant in the UG Category.",
+      certificateImage: "/certificates/nism-sebi-quiz-2026.jpg",
     },
     {
       id: "ws-physics-exhibition",
@@ -573,6 +594,7 @@ export const portfolioData = {
       description:
         "Awarded certificate of participation for completing the three-day workshop on Cloud Computing and Security.",
       tags: ["Cloud Computing", "Security", "BIT"],
+      certificateImage: "/certificates/bit-cloud-computing-workshop.jpg",
     },
     {
       id: "tl-cloud-ws",
@@ -583,6 +605,7 @@ export const portfolioData = {
       description:
         "3-day workshop on cloud concepts and AWS-based application development.",
       tags: ["Cloud Computing", "AWS", "Workshop"],
+      certificateImage: "/certificates/bit-cloud-computing-workshop.jpg",
     },
     {
       id: "tl-ms-genai",
@@ -593,6 +616,9 @@ export const portfolioData = {
       description:
         "Completed training across Microsoft Copilot, Generative AI, and Responsible AI.",
       tags: ["Microsoft Copilot", "Generative AI", "Responsible AI"],
+      certificateImage: "/certificates/microsoft-linkedin-genai.jpg",
+      credentialId:
+        "665e21d499e4e9a93b8627815665c6458b2cc1aceb4482cd2f16eff8ebda9155",
     },
     {
       id: "tl-ibm-genai",
@@ -603,6 +629,8 @@ export const portfolioData = {
       description:
         "Foundational generative AI concepts and practical model workflows.",
       tags: ["IBM SkillsBuild", "Generative AI"],
+      certificateImage: "/certificates/ibm-generative-ai.jpg",
+      credentialId: "PLAN-BAEFCCAAD520",
     },
     {
       id: "tl-devops",
@@ -613,6 +641,9 @@ export const portfolioData = {
       description:
         "Core DevOps practices, lifecycle automation, and collaborative delivery principles.",
       tags: ["DevOps", "Great Learning"],
+      certificateImage: "/certificates/great-learning-devops.jpg",
+      verifyUrl: "https://www.mygreatlearning.com/certificate/GHJAMSAJ",
+      credentialId: "GHJAMSAJ",
     },
     {
       id: "tl-ibm-ai",
@@ -623,6 +654,9 @@ export const portfolioData = {
       description:
         "Artificial Intelligence fundamentals certified through IBM SkillsBuild.",
       tags: ["IBM SkillsBuild", "AI"],
+      certificateImage: "/certificates/ibm-artificial-intelligence.jpg",
+      verifyUrl:
+        "https://www.credly.com/badges/d4e4c2d8-ae54-4486-b133-4d495cf38777",
     },
     {
       id: "tl-nism",
@@ -633,6 +667,7 @@ export const portfolioData = {
       description:
         "Participated in the undergraduate college round organized by NISM (SEBI).",
       tags: ["NISM", "SEBI", "Quiz"],
+      certificateImage: "/certificates/nism-sebi-quiz-2026.jpg",
     },
     {
       id: "tl-aicte",
