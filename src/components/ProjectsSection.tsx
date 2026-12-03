@@ -3,21 +3,23 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Cpu,
+  Database,
   Layers,
+  Layout,
   Network,
   Search,
+  Server,
   Sparkles,
+  Terminal,
   X,
 } from "lucide-react";
 import {
   portfolioData,
-  type ArchitectureNode,
   type ProjectCategory,
   type ProjectItem,
 } from "@/data/portfolio";
@@ -33,21 +35,183 @@ interface ProjectsSectionProps {
   onSelectProject: (project: ProjectItem | null) => void;
 }
 
-type DrawerTab = "overview" | "architecture" | "stack";
+type ExplorerView = "graph" | "overview" | "methods" | "stack";
+type FocusLayerKey = "all" | "frontend" | "backend" | "database";
 
-const TONE_CLASSES: Record<ArchitectureNode["tone"], string> = {
-  cyan: "border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.1)] text-[var(--accent-primary)]",
-  indigo:
-    "border-[rgba(var(--accent-secondary-rgb),0.4)] bg-[rgba(var(--accent-secondary-rgb),0.1)] text-[var(--accent-secondary)]",
-  emerald:
-    "border-[rgba(var(--accent-tertiary-rgb),0.4)] bg-[rgba(var(--accent-tertiary-rgb),0.1)] text-[var(--accent-tertiary)]",
-  amber:
-    "border-[var(--border-glass-hover)] bg-white/[0.04] text-[var(--accent-secondary)]",
+interface LayerBreakdown {
+  frontend: {
+    title: string;
+    stack: string[];
+    detail: string;
+  };
+  backend: {
+    title: string;
+    stack: string[];
+    detail: string;
+    methods: string[];
+  };
+  database: {
+    title: string;
+    stack: string[];
+    detail: string;
+  };
+}
+
+const PROJECT_LAYER_MAP: Record<string, LayerBreakdown> = {
+  "ise-seatplan": {
+    frontend: {
+      title: "Staff & Exam Rule Input",
+      stack: ["REST Payload", "JSON Rules"],
+      detail: "Captures hall capacities, USN ranges, blocked seats, and semester constraints.",
+    },
+    backend: {
+      title: "Spring Boot REST Service",
+      stack: ["Java", "Spring Boot", "REST API"],
+      detail: "Validates seating rules and computes conflict-free hall allocation matrices.",
+      methods: [
+        "POST /api/seating/allocate",
+        "validateRoomCapacity()",
+        "skipBlockedSeats()",
+        "generateHallPlan()",
+      ],
+    },
+    database: {
+      title: "H2 Relational Persistence",
+      stack: ["H2 Database", "SQL"],
+      detail: "Persists hall layouts, blocked seat indexes, and generated exam seating schedules.",
+    },
+  },
+  "esim-eatm": {
+    frontend: {
+      title: "CLI & JSON Tool Manifest",
+      stack: ["JSON Config", "CLI Interface"],
+      detail: "Reads structured JSON tool definitions, versions, and user setup parameters.",
+    },
+    backend: {
+      title: "Python Automation Core",
+      stack: ["Python", "DevOps"],
+      detail: "Automates package discovery, version compatibility checks, installs, and updates.",
+      methods: [
+        "loadToolManifest()",
+        "checkDependencies()",
+        "verifyToolVersion()",
+        "runInstallerUpdate()",
+      ],
+    },
+    database: {
+      title: "JSON State & Execution Logs",
+      stack: ["JSON Logs", "Local Config"],
+      detail: "Records structured action/error traces and installed tool versions for debugging.",
+    },
+  },
+  "ai-talent-engine": {
+    frontend: {
+      title: "Analytics Dashboard UI",
+      stack: ["HTML", "CSS", "Dashboard UI"],
+      detail: "Presents candidate scores, role-fit comparisons, and interactive talent rankings.",
+    },
+    backend: {
+      title: "Flask API & ML Evaluator",
+      stack: ["Python", "Flask", "ML Pipeline"],
+      detail: "Processes applicant profiles and evaluates role-fit scores for talent recommendations.",
+      methods: [
+        "POST /evaluate-candidate",
+        "extractProfileFeatures()",
+        "scoreRoleCompatibility()",
+        "rankRecommendedTalent()",
+      ],
+    },
+    database: {
+      title: "SQL Candidate Store",
+      stack: ["SQL", "MySQL"],
+      detail: "Stores candidate profiles, computed match scores, and role criteria tables.",
+    },
+  },
+  "simple-quiz-app": {
+    frontend: {
+      title: "Interactive Quiz Web UI",
+      stack: ["HTML", "CSS"],
+      detail: "Displays dynamic trivia questions, answer selection controls, and score summaries.",
+    },
+    backend: {
+      title: "Java Servlets + Trivia API",
+      stack: ["Java", "Java Servlets", "Trivia API"],
+      detail: "Fetches live questions from Trivia API, handles quiz sessions, and scores answers.",
+      methods: [
+        "doGet() /QuizServlet",
+        "fetchTriviaQuestions()",
+        "evaluateAnswers()",
+        "saveAttemptResult()",
+      ],
+    },
+    database: {
+      title: "H2 Quiz Persistence",
+      stack: ["H2 Database", "SQL"],
+      detail: "Persists quiz attempt scores, user sessions, and historical results.",
+    },
+  },
+  "google-image-downloader": {
+    frontend: {
+      title: "Tkinter Desktop GUI",
+      stack: ["Tkinter", "Desktop UI"],
+      detail: "Provides keyword search bar, count/type filter controls, and download triggers.",
+    },
+    backend: {
+      title: "Python Query & Filter Pipeline",
+      stack: ["Python", "Requests"],
+      detail: "Executes keyword image queries, filters URLs by user rules, and streams downloads.",
+      methods: [
+        "submitKeywordQuery()",
+        "fetchSearchResults()",
+        "filterImageUrls()",
+        "downloadBulkAssets()",
+      ],
+    },
+    database: {
+      title: "Local File System Storage",
+      stack: ["Local Directory", "File I/O"],
+      detail: "Writes validated downloaded images into organized keyword-labeled local folders.",
+    },
+  },
+};
+
+function getProjectLayerBreakdown(project: ProjectItem): LayerBreakdown {
+  if (PROJECT_LAYER_MAP[project.id]) {
+    return PROJECT_LAYER_MAP[project.id];
+  }
+  return {
+    frontend: {
+      title: project.architecture[0]?.title ?? "Client / Entry",
+      stack: project.techStack.slice(0, 2),
+      detail: project.architecture[0]?.detail ?? project.summary,
+    },
+    backend: {
+      title: project.architecture[1]?.title ?? "Application Core",
+      stack: project.techStack,
+      detail: project.solution,
+      methods: project.architecture.map((n) => n.title),
+    },
+    database: {
+      title: project.architecture[project.architecture.length - 1]?.title ?? "Storage",
+      stack: project.relatedSkills.filter((s) => /sql|h2|database|json/i.test(s)),
+      detail:
+        project.architecture[project.architecture.length - 1]?.detail ??
+        "Persistent project data storage.",
+    },
+  };
+}
+
+const doesProjectMatchSkill = (project: ProjectItem, skill: string | null) => {
+  if (!skill) return false;
+  const lower = skill.toLowerCase();
+  return (
+    project.techStack.some((t) => t.toLowerCase() === lower) ||
+    project.relatedSkills.some((s) => s.toLowerCase() === lower)
+  );
 };
 
 /**
- * Interactive Project Showcase with animated gradient filter pills, live search,
- * skill cross-highlighting, and a multi-tab Case-Study & Architecture Drawer.
+ * NEXUS Section 03: Software Product Showcase + Pic-1 Interactive Node-Graph Explorer Modal.
  */
 export function ProjectsSection({
   activeSkill,
@@ -56,85 +220,95 @@ export function ProjectsSection({
   activeProject,
   onSelectProject,
 }: ProjectsSectionProps) {
-  const [selectedCategory, setSelectedCategory] = useState<"All" | ProjectCategory>(
-    "All"
-  );
+  const [selectedCategory, setSelectedCategory] = useState<
+    "All" | ProjectCategory
+  >("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [drawerTab, setDrawerTab] = useState<DrawerTab>("overview");
+  const [explorerView, setExplorerView] = useState<ExplorerView>("graph");
+  const [focusedLayer, setFocusedLayer] = useState<FocusLayerKey>("all");
 
-  const categories = useMemo(() => {
-    const unique = new Set<ProjectCategory>();
-    portfolioData.projects.forEach((project) => {
-      project.categories.forEach((cat) => unique.add(cat));
-    });
-    return ["All", ...Array.from(unique)] as ("All" | ProjectCategory)[];
-  }, []);
+  const categories: ("All" | ProjectCategory)[] = [
+    "All",
+    "Full-Stack",
+    "AI/ML",
+    "Systems/DevOps",
+    "Desktop Utility",
+  ];
 
   const filteredProjects = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
     return portfolioData.projects.filter((project) => {
-      const matchesCategory =
+      const categoryMatch =
         selectedCategory === "All" ||
         project.categories.includes(selectedCategory);
+      if (!categoryMatch) return false;
 
-      if (!matchesCategory) return false;
-      if (!q) return true;
-
-      return (
-        project.title.toLowerCase().includes(q) ||
-        project.summary.toLowerCase().includes(q) ||
-        project.projectType.toLowerCase().includes(q) ||
-        project.techStack.some((t) => t.toLowerCase().includes(q)) ||
-        project.relatedSkills.some((s) => s.toLowerCase().includes(q))
+      if (!query) return true;
+      const inTitle = project.title.toLowerCase().includes(query);
+      const inSummary = project.summary.toLowerCase().includes(query);
+      const inTech = project.techStack.some((t) =>
+        t.toLowerCase().includes(query)
       );
+      const inSkills = project.relatedSkills.some((s) =>
+        s.toLowerCase().includes(query)
+      );
+      return inTitle || inSummary || inTech || inSkills;
     });
   }, [selectedCategory, searchQuery]);
 
-  const activeProjectIndex = useMemo(() => {
-    if (!activeProject) return -1;
-    return portfolioData.projects.findIndex((p) => p.id === activeProject.id);
-  }, [activeProject]);
-
-  const cycleProject = React.useCallback(
-    (direction: -1 | 1) => {
-      if (activeProjectIndex < 0) return;
-      const total = portfolioData.projects.length;
-      const nextIndex = (activeProjectIndex + direction + total) % total;
-      onSelectProject(portfolioData.projects[nextIndex]);
-    },
-    [activeProjectIndex, onSelectProject]
-  );
+  const cycleProject = (direction: 1 | -1) => {
+    if (!activeProject) return;
+    const pool =
+      filteredProjects.length > 0 ? filteredProjects : portfolioData.projects;
+    const idx = pool.findIndex((p) => p.id === activeProject.id);
+    const currentIdx = idx === -1 ? 0 : idx;
+    const nextIdx = (currentIdx + direction + pool.length) % pool.length;
+    setExplorerView("graph");
+    setFocusedLayer("all");
+    onSelectProject(pool[nextIdx]);
+  };
 
   useEffect(() => {
     if (!activeProject) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onSelectProject(null);
-      } else if (e.key === "ArrowLeft") {
+        return;
+      }
+      if (e.key === "ArrowRight") {
         e.preventDefault();
-        cycleProject(-1);
-      } else if (e.key === "ArrowRight") {
+        const pool =
+          filteredProjects.length > 0 ? filteredProjects : portfolioData.projects;
+        const idx = pool.findIndex((p) => p.id === activeProject.id);
+        const nextIdx = ((idx === -1 ? 0 : idx) + 1) % pool.length;
+        setExplorerView("graph");
+        setFocusedLayer("all");
+        onSelectProject(pool[nextIdx]);
+      }
+      if (e.key === "ArrowLeft") {
         e.preventDefault();
-        cycleProject(1);
+        const pool =
+          filteredProjects.length > 0 ? filteredProjects : portfolioData.projects;
+        const idx = pool.findIndex((p) => p.id === activeProject.id);
+        const prevIdx = ((idx === -1 ? 0 : idx) - 1 + pool.length) % pool.length;
+        setExplorerView("graph");
+        setFocusedLayer("all");
+        onSelectProject(pool[prevIdx]);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeProject, onSelectProject, cycleProject]);
+  }, [activeProject, filteredProjects, onSelectProject]);
 
-  const doesProjectMatchSkill = (project: ProjectItem, skill: string | null) => {
-    if (!skill) return false;
-    const lower = skill.toLowerCase();
-    return (
-      project.techStack.some((t) => t.toLowerCase() === lower) ||
-      project.relatedSkills.some((s) => s.toLowerCase() === lower)
-    );
-  };
-
-  const openProjectDrawer = (project: ProjectItem) => {
-    setDrawerTab("overview");
+  const openProjectExplorer = (project: ProjectItem) => {
+    setExplorerView("graph");
+    setFocusedLayer("all");
     onSelectProject(project);
   };
+
+  const layerData = activeProject
+    ? getProjectLayerBreakdown(activeProject)
+    : null;
 
   return (
     <section id="projects" className="scroll-mt-24 py-16 sm:py-24">
@@ -151,8 +325,8 @@ export function ProjectsSection({
                 Featured Engineering Builds
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
-                Interactive product case studies with system architecture
-                diagrams, problem breakdowns, and source repositories.
+                Click any build below to launch its interactive Node-Graph
+                Explorer across Frontend, Backend, Methods, and Database layers.
               </p>
             </div>
 
@@ -241,11 +415,11 @@ export function ProjectsSection({
           </div>
         </MotionReveal>
 
-        {/* Project Cards Grid */}
+        {/* Project Grid */}
         {filteredProjects.length === 0 ? (
           <div className="rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-10 text-center">
-            <p className="font-mono text-sm text-[var(--text-secondary)]">
-              No projects matched &ldquo;{searchQuery}&rdquo; in {selectedCategory}.
+            <p className="font-mono text-sm text-[var(--text-muted)]">
+              No projects match &ldquo;{searchQuery}&rdquo; in {selectedCategory}.
             </p>
             <button
               type="button"
@@ -290,13 +464,13 @@ export function ProjectsSection({
                     data-cursor="project"
                     highlighted={matched}
                     dimmed={dimmed}
-                    onClick={() => openProjectDrawer(project)}
+                    onClick={() => openProjectExplorer(project)}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        openProjectDrawer(project);
+                        openProjectExplorer(project);
                       }
                     }}
                     className="nexus-glass-card group flex h-full cursor-pointer flex-col justify-between p-5 sm:p-6 focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-primary-rgb),0.55)]"
@@ -323,7 +497,6 @@ export function ProjectsSection({
                               </span>
                             </div>
 
-                            {/* Architectural Layers Mini-Preview */}
                             <div className="mt-3 grid grid-cols-2 gap-2">
                               {project.architecture.slice(0, 2).map((node) => (
                                 <div
@@ -390,7 +563,7 @@ export function ProjectsSection({
                           })}
                         </div>
                         <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-primary)] transition-colors group-hover:text-[var(--accent-tertiary)]">
-                          <span>Inspect architecture &amp; breakdown</span>
+                          <span>Open architecture node graph</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </p>
                       </div>
@@ -403,14 +576,16 @@ export function ProjectsSection({
         )}
       </div>
 
-      {/* Rich Glassmorphic Case-Study & Architecture Preview Drawer */}
+      {/* ===================================================================
+          PIC-1 REFERENCE: PROJECT ARCHITECTURE EXPLORATION GRAPH MODAL
+          =================================================================== */}
       <AnimatePresence>
-        {activeProject && (
+        {activeProject && layerData && (
           <div
-            className="no-print fixed inset-0 z-50 flex justify-end"
+            className="no-print fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="project-drawer-title"
+            aria-labelledby="project-explorer-title"
           >
             {/* Backdrop */}
             <motion.div
@@ -418,143 +593,509 @@ export function ProjectsSection({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => onSelectProject(null)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#04060C]/85 backdrop-blur-md"
             />
 
-            {/* Drawer Panel */}
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="relative z-10 flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-[var(--border-glass-hover)] bg-[var(--bg-canvas)]/95 p-6 shadow-2xl backdrop-blur-2xl sm:p-8"
+            {/* Main Explorer Dashboard Shell */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[rgba(var(--accent-primary-rgb),0.38)] bg-[#080B12]/95 shadow-[0_32px_90px_-16px_rgba(0,0,0,0.95),0_0_50px_-12px_rgba(var(--accent-primary-rgb),0.35)]"
             >
-              {/* Top Controls: Prev / Next Project + Close */}
-              <div className="flex items-center justify-between gap-2 pb-4">
-                <div className="flex items-center gap-1.5">
+              {/* Top Glowing Trim Line */}
+              <div
+                aria-hidden="true"
+                className="h-0.5 w-full bg-gradient-to-r from-[var(--accent-primary)] via-[var(--accent-secondary)] to-[var(--accent-primary)]"
+              />
+
+              {/* Top Window Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] bg-[#0D1421]/85 px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] font-mono text-xs font-bold text-[var(--accent-primary)]">
+                    <Network className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--accent-primary)]">
+                      SYSTEM EXPLORATION GRAPH
+                    </p>
+                    <h3
+                      id="project-explorer-title"
+                      className="font-display text-sm font-bold text-[var(--text-primary)] sm:text-base"
+                    >
+                      {activeProject.title}
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => cycleProject(-1)}
                     aria-label="Previous project"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-glass)] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--accent-primary)]"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-glass)] bg-white/[0.03] px-2.5 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--accent-primary)]"
                   >
-                    <ArrowLeft className="h-3 w-3" />
-                    <span>Prev</span>
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Prev</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => cycleProject(1)}
                     aria-label="Next project"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-glass)] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--accent-primary)]"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-glass)] bg-white/[0.03] px-2.5 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--accent-primary)]"
                   >
-                    <span>Next</span>
-                    <ArrowRight className="h-3 w-3" />
+                    <span className="hidden sm:inline">Next</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </button>
-                  <span className="ml-2 hidden font-mono text-[10px] text-[var(--text-subtle)] sm:inline">
-                    Use ← / → keys · Esc to close
-                  </span>
+                  <button
+                    type="button"
+                    aria-label="Close project explorer"
+                    onClick={() => onSelectProject(null)}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-glass)] bg-white/[0.04] text-[var(--text-secondary)] hover:bg-white/[0.1] hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  aria-label="Close project details"
-                  onClick={() => onSelectProject(null)}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border-glass)] bg-white/[0.04] text-[var(--text-secondary)] transition-colors hover:bg-white/[0.1] hover:text-[var(--text-primary)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
               </div>
 
-              {/* Header */}
-              <div className="border-b border-[var(--border-glass)] pb-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[rgba(var(--accent-primary-rgb),0.35)] bg-[rgba(var(--accent-primary-rgb),0.12)] px-3 py-0.5 font-mono text-[11px] text-[var(--accent-primary)]">
-                    {activeProject.projectType}
-                  </span>
-                  {activeProject.categories.map((cat) => (
-                    <span
-                      key={cat}
-                      className="rounded-full border border-[rgba(var(--accent-tertiary-rgb),0.3)] bg-[rgba(var(--accent-tertiary-rgb),0.1)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-tertiary)]"
-                    >
-                      {cat}
-                    </span>
-                  ))}
-                </div>
-                <h3
-                  id="project-drawer-title"
-                  className="mt-3 text-xl font-bold text-[var(--text-primary)] sm:text-2xl"
-                >
-                  {activeProject.title}
-                </h3>
-
-                {/* Interactive Drawer Tabs */}
-                <div className="mt-5 inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border-glass)] bg-black/40 p-1">
+              {/* Body: Left Rail Sidebar + Main Content Area */}
+              <div className="flex flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+                {/* Left Sidebar Rail (Pic-1 pattern) */}
+                <aside className="flex shrink-0 flex-row gap-1.5 overflow-x-auto border-b border-[var(--border-glass)] bg-[#0A0F1A] p-3 md:w-56 md:flex-col md:border-r md:border-b-0 md:p-4">
                   {(
                     [
                       {
-                        id: "overview",
-                        label: "Overview & Impact",
-                        icon: <Layers className="h-3.5 w-3.5" />,
+                        id: "graph",
+                        label: "Exploration Graph",
+                        icon: <Network className="h-4 w-4" />,
                       },
                       {
-                        id: "architecture",
-                        label: "System Architecture",
-                        icon: <Network className="h-3.5 w-3.5" />,
+                        id: "methods",
+                        label: "Methods & Layers",
+                        icon: <Terminal className="h-4 w-4" />,
+                      },
+                      {
+                        id: "overview",
+                        label: "Problem & Solution",
+                        icon: <Layers className="h-4 w-4" />,
                       },
                       {
                         id: "stack",
-                        label: "Tech Stack",
-                        icon: <Cpu className="h-3.5 w-3.5" />,
+                        label: "Tech & Skills",
+                        icon: <Cpu className="h-4 w-4" />,
                       },
                     ] as const
-                  ).map((tab) => {
-                    const isTabActive = drawerTab === tab.id;
+                  ).map((item) => {
+                    const active = explorerView === item.id;
                     return (
                       <button
-                        key={tab.id}
+                        key={item.id}
                         type="button"
-                        onClick={() => setDrawerTab(tab.id)}
+                        onClick={() => setExplorerView(item.id)}
                         className={[
-                          "relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors",
-                          isTabActive
-                            ? "font-semibold text-[#080B12]"
-                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
+                          "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left font-mono text-xs transition-all",
+                          active
+                            ? "border border-[rgba(var(--accent-primary-rgb),0.55)] bg-[rgba(var(--accent-primary-rgb),0.14)] font-semibold text-[var(--accent-tertiary)] shadow-[0_0_20px_-6px_rgba(var(--accent-primary-rgb),0.5)]"
+                            : "border border-transparent text-[var(--text-muted)] hover:bg-white/[0.04] hover:text-[var(--text-primary)]",
                         ].join(" ")}
                       >
-                        {isTabActive && (
-                          <motion.span
-                            layoutId="drawer-tab-pill"
-                            transition={{
-                              type: "spring",
-                              stiffness: 380,
-                              damping: 32,
-                            }}
-                            className="btn-nexus-primary absolute inset-0 rounded-lg"
-                          />
-                        )}
-                        <span className="relative z-10 inline-flex items-center gap-1.5">
-                          {tab.icon}
-                          {tab.label}
+                        <span className={active ? "text-[var(--accent-primary)]" : ""}>
+                          {item.icon}
                         </span>
+                        <span>{item.label}</span>
                       </button>
                     );
                   })}
-                </div>
-              </div>
 
-              {/* Tab Content */}
-              <div className="mt-6 flex-1">
-                <AnimatePresence mode="wait">
-                  {drawerTab === "overview" && (
-                    <motion.div
-                      key={`overview-${activeProject.id}`}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-5"
+                  <div className="mt-auto hidden space-y-2 border-t border-[var(--border-glass)] pt-4 md:block">
+                    <div className="rounded-xl border border-[var(--border-glass)] bg-[#080B12]/80 p-3">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">
+                        Classification
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-[var(--text-primary)]">
+                        {activeProject.projectType}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {activeProject.categories.map((cat) => (
+                          <span
+                            key={cat}
+                            className="rounded-full border border-[rgba(var(--accent-secondary-rgb),0.35)] bg-[rgba(var(--accent-secondary-rgb),0.12)] px-2 py-0.5 font-mono text-[10px] text-[var(--accent-secondary)]"
+                          >
+                            {cat}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <a
+                      href={activeProject.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-nexus-primary flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 font-mono text-xs font-semibold"
                     >
-                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-5">
+                      <GithubIcon className="h-3.5 w-3.5" />
+                      <span>Open GitHub</span>
+                    </a>
+                  </div>
+                </aside>
+
+                {/* Main Scrollable Stage */}
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                  {explorerView === "graph" && (
+                    <div className="space-y-6">
+                      {/* Pic-1 Branching Glowing Node-Graph Canvas */}
+                      <div className="relative overflow-hidden rounded-2xl border border-[var(--border-glass)] bg-[#060911] p-5 sm:p-7">
+                        {/* Subtle Technical Grid Backdrop */}
+                        <div
+                          aria-hidden="true"
+                          className="bg-engineering-grid pointer-events-none absolute inset-0 opacity-70"
+                        />
+
+                        {/* Branching SVG Bezier Curves (Desktop) */}
+                        <svg
+                          viewBox="0 0 800 320"
+                          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <filter id="nexusBranchGlow" x="-20%" y="-20%" width="140%" height="140%">
+                              <feGaussianBlur stdDeviation="3" result="blur" />
+                              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                          </defs>
+                          {/* Root -> Frontend (Cyan) */}
+                          <path
+                            d="M 195 160 C 295 160, 305 56, 395 56"
+                            fill="none"
+                            stroke="#00D9FF"
+                            strokeWidth="2.2"
+                            strokeOpacity={focusedLayer === "all" || focusedLayer === "frontend" ? 0.85 : 0.22}
+                            filter="url(#nexusBranchGlow)"
+                          />
+                          {/* Root -> Backend (Violet) */}
+                          <path
+                            d="M 195 160 C 295 160, 305 160, 395 160"
+                            fill="none"
+                            stroke="#7865FF"
+                            strokeWidth="2.4"
+                            strokeOpacity={focusedLayer === "all" || focusedLayer === "backend" ? 0.9 : 0.22}
+                            filter="url(#nexusBranchGlow)"
+                          />
+                          {/* Root -> Database (Amber/Emerald) */}
+                          <path
+                            d="M 195 160 C 295 160, 305 264, 395 264"
+                            fill="none"
+                            stroke="#F59E0B"
+                            strokeWidth="2.2"
+                            strokeOpacity={focusedLayer === "all" || focusedLayer === "database" ? 0.85 : 0.22}
+                            filter="url(#nexusBranchGlow)"
+                          />
+                        </svg>
+
+                        {/* Interactive Node Graph Grid */}
+                        <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                          {/* Root Core Project Node */}
+                          <div className="lg:col-span-4">
+                            <button
+                              type="button"
+                              onClick={() => setFocusedLayer("all")}
+                              className={[
+                                "w-full rounded-2xl border p-5 text-left transition-all",
+                                focusedLayer === "all"
+                                  ? "border-[rgba(var(--accent-primary-rgb),0.75)] bg-[#0D1421]/95 shadow-[0_0_32px_-8px_rgba(var(--accent-primary-rgb),0.6)]"
+                                  : "border-[var(--border-glass)] bg-[#0D1421]/80 hover:border-[rgba(var(--accent-primary-rgb),0.45)]",
+                              ].join(" ")}
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[rgba(var(--accent-primary-rgb),0.6)] bg-[rgba(var(--accent-primary-rgb),0.16)] text-[var(--accent-primary)] shadow-[0_0_20px_-4px_rgba(var(--accent-primary-rgb),0.6)]">
+                                  <Cpu className="h-5 w-5" />
+                                </span>
+                                <div>
+                                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
+                                    CORE SYSTEM
+                                  </span>
+                                  <h4 className="font-display text-base font-bold text-white">
+                                    {activeProject.shortTitle}
+                                  </h4>
+                                </div>
+                              </div>
+                              <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+                                {activeProject.summary}
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {activeProject.techStack.map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="rounded-full border border-[var(--border-glass)] bg-black/40 px-2 py-0.5 font-mono text-[10px] text-[var(--accent-tertiary)]"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            </button>
+                          </div>
+
+                          {/* Three Branching Layers: Frontend / Backend / Database */}
+                          <div className="space-y-4 lg:col-span-8">
+                            {/* Branch 1: Frontend */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFocusedLayer(
+                                  focusedLayer === "frontend" ? "all" : "frontend"
+                                )
+                              }
+                              className={[
+                                "flex w-full flex-col justify-between gap-3 rounded-xl border p-4 text-left transition-all sm:flex-row sm:items-center",
+                                focusedLayer === "frontend"
+                                  ? "border-[#00D9FF] bg-[#0D1421] shadow-[0_0_26px_-6px_rgba(0,217,255,0.55)]"
+                                  : "border-cyan-400/30 bg-[#0D1421]/85 hover:border-cyan-400/65",
+                              ].join(" ")}
+                            >
+                              <div className="flex items-start gap-3">
+                                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-400/45 bg-cyan-400/15 text-cyan-300">
+                                  <Layout className="h-4 w-4" />
+                                </span>
+                                <div>
+                                  <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
+                                    01 · FRONTEND / ENTRY LAYER
+                                  </p>
+                                  <p className="font-display text-sm font-semibold text-white">
+                                    {layerData.frontend.title}
+                                  </p>
+                                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                                    {layerData.frontend.detail}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 sm:justify-end">
+                                {layerData.frontend.stack.map((item) => (
+                                  <span
+                                    key={item}
+                                    className="rounded-md border border-cyan-400/35 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] text-cyan-200"
+                                  >
+                                    {item}
+                                  </span>
+                                ))}
+                              </div>
+                            </button>
+
+                            {/* Branch 2: Backend & Methods */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFocusedLayer(
+                                  focusedLayer === "backend" ? "all" : "backend"
+                                )
+                              }
+                              className={[
+                                "flex w-full flex-col justify-between gap-3 rounded-xl border p-4 text-left transition-all sm:flex-row sm:items-center",
+                                focusedLayer === "backend"
+                                  ? "border-[#7865FF] bg-[#0D1421] shadow-[0_0_26px_-6px_rgba(120,101,255,0.6)]"
+                                  : "border-violet-400/35 bg-[#0D1421]/85 hover:border-violet-400/70",
+                              ].join(" ")}
+                            >
+                              <div className="flex items-start gap-3">
+                                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-400/45 bg-violet-400/15 text-violet-300">
+                                  <Server className="h-4 w-4" />
+                                </span>
+                                <div>
+                                  <p className="font-mono text-[10px] uppercase tracking-wider text-violet-300">
+                                    02 · BACKEND &amp; METHODS
+                                  </p>
+                                  <p className="font-display text-sm font-semibold text-white">
+                                    {layerData.backend.title}
+                                  </p>
+                                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                                    {layerData.backend.detail}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 sm:max-w-[220px] sm:justify-end">
+                                {layerData.backend.methods.map((method) => (
+                                  <span
+                                    key={method}
+                                    className="rounded-md border border-violet-400/35 bg-violet-400/12 px-2 py-0.5 font-mono text-[10px] text-violet-200"
+                                  >
+                                    {method}
+                                  </span>
+                                ))}
+                              </div>
+                            </button>
+
+                            {/* Branch 3: Database & Persistence */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFocusedLayer(
+                                  focusedLayer === "database" ? "all" : "database"
+                                )
+                              }
+                              className={[
+                                "flex w-full flex-col justify-between gap-3 rounded-xl border p-4 text-left transition-all sm:flex-row sm:items-center",
+                                focusedLayer === "database"
+                                  ? "border-amber-400 bg-[#0D1421] shadow-[0_0_26px_-6px_rgba(245,158,11,0.55)]"
+                                  : "border-amber-400/35 bg-[#0D1421]/85 hover:border-amber-400/70",
+                              ].join(" ")}
+                            >
+                              <div className="flex items-start gap-3">
+                                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-400/45 bg-amber-400/15 text-amber-300">
+                                  <Database className="h-4 w-4" />
+                                </span>
+                                <div>
+                                  <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300">
+                                    03 · DATABASE &amp; STORAGE
+                                  </p>
+                                  <p className="font-display text-sm font-semibold text-white">
+                                    {layerData.database.title}
+                                  </p>
+                                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                                    {layerData.database.detail}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 sm:justify-end">
+                                {layerData.database.stack.map((db) => (
+                                  <span
+                                    key={db}
+                                    className="rounded-md border border-amber-400/35 bg-amber-400/10 px-2 py-0.5 font-mono text-[10px] text-amber-200"
+                                  >
+                                    {db}
+                                  </span>
+                                ))}
+                              </div>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Bottom Overlapping 3-Card Telemetry Strip (Pic-1 bottom cards pattern) */}
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421]/90 p-4">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
+                            Methods &amp; Endpoints
+                          </p>
+                          <ul className="mt-2.5 space-y-1.5 font-mono text-xs text-[var(--text-secondary)]">
+                            {layerData.backend.methods.map((fn) => (
+                              <li key={fn} className="flex items-center gap-2">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+                                <span className="truncate">{fn}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421]/90 p-4">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-violet-300">
+                            Architecture Stages
+                          </p>
+                          <div className="mt-2.5 space-y-1.5">
+                            {activeProject.architecture.map((stage, idx) => (
+                              <div
+                                key={stage.id}
+                                className="flex items-center justify-between gap-2 text-xs"
+                              >
+                                <span className="truncate text-[var(--text-secondary)]">
+                                  {idx + 1}. {stage.title}
+                                </span>
+                                <span className="shrink-0 font-mono text-[10px] text-emerald-400">
+                                  Active
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421]/90 p-4">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300">
+                            Verified Outcome
+                          </p>
+                          <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                            {activeProject.highlights[0] ?? activeProject.solution}
+                          </p>
+                          <a
+                            href={activeProject.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-primary)] hover:underline"
+                          >
+                            <GithubIcon className="h-3.5 w-3.5" />
+                            <span>{activeProject.githubLabel}</span>
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {explorerView === "methods" && (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <div className="rounded-2xl border border-cyan-400/35 bg-[#0D1421] p-5">
+                          <p className="font-mono text-xs uppercase tracking-wider text-cyan-300">
+                            Frontend Layer
+                          </p>
+                          <h4 className="font-display mt-2 text-base font-semibold text-white">
+                            {layerData.frontend.title}
+                          </h4>
+                          <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                            {layerData.frontend.detail}
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl border border-violet-400/35 bg-[#0D1421] p-5">
+                          <p className="font-mono text-xs uppercase tracking-wider text-violet-300">
+                            Backend Engine
+                          </p>
+                          <h4 className="font-display mt-2 text-base font-semibold text-white">
+                            {layerData.backend.title}
+                          </h4>
+                          <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                            {layerData.backend.detail}
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl border border-amber-400/35 bg-[#0D1421] p-5">
+                          <p className="font-mono text-xs uppercase tracking-wider text-amber-300">
+                            Database Layer
+                          </p>
+                          <h4 className="font-display mt-2 text-base font-semibold text-white">
+                            {layerData.database.title}
+                          </h4>
+                          <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                            {layerData.database.detail}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-5">
+                        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                          Execution Methods &amp; Request Pipeline
+                        </p>
+                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {layerData.backend.methods.map((method, idx) => (
+                            <div
+                              key={method}
+                              className="flex items-center gap-3 rounded-xl border border-[var(--border-glass)] bg-[#080B12]/80 p-3.5"
+                            >
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[rgba(var(--accent-primary-rgb),0.16)] font-mono text-xs font-bold text-[var(--accent-primary)]">
+                                {idx + 1}
+                              </span>
+                              <code className="font-mono text-xs text-[var(--text-primary)]">
+                                {method}
+                              </code>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {explorerView === "overview" && (
+                    <div className="space-y-4">
+                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-5">
                         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                           Problem Statement
                         </p>
@@ -563,7 +1104,7 @@ export function ProjectsSection({
                         </p>
                       </div>
 
-                      <div className="rounded-2xl border border-[rgba(var(--accent-tertiary-rgb),0.28)] bg-[linear-gradient(135deg,rgba(var(--accent-tertiary-rgb),0.1),rgba(var(--accent-secondary-rgb),0.06))] p-5">
+                      <div className="rounded-2xl border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[linear-gradient(135deg,rgba(var(--accent-primary-rgb),0.1),rgba(var(--accent-secondary-rgb),0.06))] p-5">
                         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-tertiary)]">
                           Engineering Solution
                         </p>
@@ -572,92 +1113,30 @@ export function ProjectsSection({
                         </p>
                       </div>
 
-                      <div>
-                        <h4 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                          <Layers className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-5">
+                        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                           Key Implementation Highlights
-                        </h4>
+                        </p>
                         <ul className="mt-3 space-y-2.5">
                           {activeProject.highlights.map((bullet) => (
                             <li
                               key={bullet}
-                              className="flex items-start gap-2.5 rounded-xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-3.5 text-sm text-[var(--text-secondary)]"
+                              className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
                             >
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-tertiary)]" />
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
                               <span>{bullet}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
-                  {drawerTab === "architecture" && (
-                    <motion.div
-                      key={`arch-${activeProject.id}`}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-4"
-                    >
-                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-5">
-                        <div className="mb-4 flex items-center justify-between">
-                          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                            Component Data-Flow Diagram
-                          </p>
-                          <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                            {activeProject.architecture.length} stages
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col items-stretch gap-2">
-                          {activeProject.architecture.map((node, i) => (
-                            <React.Fragment key={node.id}>
-                              <div
-                                className={[
-                                  "rounded-xl border p-4 transition-colors",
-                                  TONE_CLASSES[node.tone],
-                                ].join(" ")}
-                              >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="font-mono text-[10px] uppercase tracking-wider opacity-90">
-                                    {node.layer}
-                                  </span>
-                                  <span className="h-2 w-2 rounded-full bg-current opacity-85" />
-                                </div>
-                                <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-                                  {node.title}
-                                </p>
-                                <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                                  {node.detail}
-                                </p>
-                              </div>
-
-                              {i < activeProject.architecture.length - 1 && (
-                                <div className="flex justify-center py-0.5">
-                                  <ArrowDown className="h-4 w-4 text-[var(--accent-secondary)] opacity-80" />
-                                </div>
-                              )}
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {drawerTab === "stack" && (
-                    <motion.div
-                      key={`stack-${activeProject.id}`}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.18 }}
-                      className="space-y-5"
-                    >
-                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-5">
+                  {explorerView === "stack" && (
+                    <div className="space-y-4">
+                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-5">
                         <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                          Core Technologies
+                          Core Technologies Used
                         </h4>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {activeProject.techStack.map((tech) => (
@@ -671,8 +1150,8 @@ export function ProjectsSection({
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-5">
-                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-tertiary)]">
+                      <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-5">
+                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
                           Applied Skills &amp; Competencies
                         </h4>
                         <div className="mt-3 flex flex-wrap gap-2">
@@ -686,33 +1165,11 @@ export function ProjectsSection({
                           ))}
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
+                </div>
               </div>
-
-              {/* Drawer Footer with clickable blue GitHub link */}
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-5">
-                <a
-                  href={activeProject.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-2.5 text-sm font-medium text-blue-400 underline decoration-blue-400/50 underline-offset-4 transition-colors hover:bg-blue-500/25 hover:text-blue-300"
-                >
-                  <GithubIcon className="h-4 w-4" />
-                  <span>GitHub ({activeProject.githubLabel})</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => onSelectProject(null)}
-                  className="rounded-xl border border-[var(--border-glass)] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-white/[0.08]"
-                >
-                  Close
-                </button>
-              </div>
-            </motion.aside>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>
