@@ -237,14 +237,12 @@ export function HeroSection({
                   >
                     <NexusSphereCanvas />
 
-                    {/* Minimal Floating Orbital Coordinates Badge */}
-                    <div className="pointer-events-none absolute right-4 bottom-4 rounded-xl border border-[var(--border-glass)] bg-[#0D1421]/80 px-3 py-2 backdrop-blur-md">
-                      <p className="font-mono text-[10px] tracking-wider uppercase text-[var(--accent-primary)]">
-                        BIT · Bengaluru
-                      </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                        Python · Java · AI · DevOps
-                      </p>
+                    {/* Minimal Interactive Motion HUD Prompt */}
+                    <div className="pointer-events-none absolute right-4 bottom-3 flex items-center gap-2 rounded-full border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[#0D1421]/85 px-3 py-1.5 backdrop-blur-md">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-primary)]" />
+                      <span className="font-mono text-[10px] tracking-wider uppercase text-[var(--text-secondary)]">
+                        Move to steer · Click core to pulse
+                      </span>
                     </div>
                   </motion.div>
                 )}

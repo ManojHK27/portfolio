@@ -38,6 +38,8 @@ export function ParticleGridCanvas() {
       active: false,
     };
 
+    const pulses: { x: number; y: number; r: number; alpha: number }[] = [];
+
     const readThemeColors = () => {
       const styles = getComputedStyle(document.documentElement);
       return {
@@ -103,6 +105,11 @@ export function ParticleGridCanvas() {
 
     const onPointerLeave = () => {
       pointer.active = false;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (reducedMotion.matches) return;
+      pulses.push({ x: e.clientX, y: e.clientY, r: 6, alpha: 0.45 });
     };
 
     const getRgb = (tone: NodeParticle["tone"]) => {
@@ -193,6 +200,20 @@ export function ParticleGridCanvas() {
       }
 
       if (!reducedMotion.matches) {
+        // Render subtle expanding energy ripples on global clicks
+        for (let k = pulses.length - 1; k >= 0; k--) {
+          const pulse = pulses[k];
+          pulse.r += 4.2;
+          pulse.alpha *= 0.94;
+          ctx.beginPath();
+          ctx.arc(pulse.x, pulse.y, pulse.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${colors.primary}, ${pulse.alpha * scrollFade})`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          if (pulse.alpha < 0.02 || pulse.r > 240) {
+            pulses.splice(k, 1);
+          }
+        }
         rafId = window.requestAnimationFrame(drawFrame);
       }
     };
@@ -200,6 +221,7 @@ export function ParticleGridCanvas() {
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     rafId = window.requestAnimationFrame(drawFrame);
 
     return () => {
@@ -208,6 +230,7 @@ export function ParticleGridCanvas() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
 
