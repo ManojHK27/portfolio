@@ -8,6 +8,7 @@ interface NodeParticle {
   vx: number;
   vy: number;
   radius: number;
+  depth: number;
   tone: "primary" | "secondary" | "tertiary";
 }
 
@@ -59,16 +60,23 @@ export function ParticleGridCanvas() {
     });
 
     const createParticles = (): NodeParticle[] => {
-      const count = Math.min(Math.max(Math.floor((width * height) / 26000), 28), 64);
+      const isCompact = width < 768;
+      const count = isCompact
+        ? Math.min(Math.max(Math.floor((width * height) / 42000), 18), 28)
+        : Math.min(Math.max(Math.floor((width * height) / 24000), 34), 68);
       const tones: NodeParticle["tone"][] = ["primary", "secondary", "tertiary"];
-      return Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        radius: Math.random() * 1.4 + 1,
-        tone: tones[i % tones.length],
-      }));
+      return Array.from({ length: count }, (_, i) => {
+        const depth = 0.45 + Math.random() * 0.85;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.24 * depth,
+          vy: (Math.random() - 0.5) * 0.24 * depth,
+          radius: (Math.random() * 1.2 + 0.85) * depth,
+          depth,
+          tone: tones[i % tones.length],
+        };
+      });
     };
 
     let particles = createParticles();
@@ -142,10 +150,10 @@ export function ParticleGridCanvas() {
 
         const rgb = getRgb(p.tone);
 
-        // Draw subtle node dot
+        // Draw subtle depth-scaled node dot
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${rgb}, ${0.42 * scrollFade})`;
+        ctx.fillStyle = `rgba(${rgb}, ${(0.22 + p.depth * 0.24) * scrollFade})`;
         ctx.fill();
 
         // Connect adjacent nodes subtly

@@ -131,17 +131,24 @@ export function TimelineSection() {
   return (
     <section id="experience" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <MotionReveal>
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-5xl">
-              Credentials &amp; verified milestones
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-              Click any verified credential card to open the high-resolution
-              certificate and official verification details.
-            </p>
+        <div className="nexus-divider mb-14" />
 
-            <div className="mt-7 flex flex-wrap justify-center gap-2">
+        <MotionReveal>
+          <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
+                06 // Experience &amp; Certifications
+              </p>
+              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                Credentials &amp; Milestones
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
+                Click any verified credential card to open the high-resolution
+                certificate preview and verification details.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
               {filterOptions.map((option) => {
                 const active = filter === option;
                 return (
@@ -150,10 +157,10 @@ export function TimelineSection() {
                     type="button"
                     onClick={() => setFilter(option)}
                     className={[
-                      "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors",
+                      "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs font-medium transition-colors",
                       active
-                        ? "btn-resq-primary border-transparent text-white"
-                        : "border-[var(--border-glass)] bg-[#090B16]/85 text-[var(--text-muted)] hover:border-[var(--border-glass-hover)] hover:text-white",
+                        ? "btn-nexus-primary border-transparent text-[#080B12]"
+                        : "border-[var(--border-glass)] bg-[#0D1421]/80 text-[var(--text-muted)] hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--text-primary)]",
                     ].join(" ")}
                   >
                     <span>{option}</span>
@@ -161,8 +168,8 @@ export function TimelineSection() {
                       className={[
                         "rounded-full px-1.5 py-0.5 text-[10px]",
                         active
-                          ? "bg-white/20 text-white"
-                          : "bg-white/[0.06] text-[var(--accent-secondary)]",
+                          ? "bg-black/15 text-[#080B12]"
+                          : "bg-white/[0.06] text-[var(--accent-primary)]",
                       ].join(" ")}
                     >
                       {counts[option]}

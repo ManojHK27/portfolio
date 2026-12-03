@@ -140,17 +140,24 @@ export function ProjectsSection({
     <section id="projects" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <MotionReveal>
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-5xl">
-              Built on clean architecture
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-              Explore end-to-end builds across full-stack Java/Python APIs,
-              AI recommendations, and developer automation tools.
-            </p>
+          <div className="nexus-divider mb-14" />
 
-            {/* Resq-style centered dark glass filter pills */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
+          <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
+                03 // Software Product Showcase
+              </p>
+              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                Featured Engineering Builds
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
+                Interactive product case studies with system architecture
+                diagrams, problem breakdowns, and source repositories.
+              </p>
+            </div>
+
+            {/* Glass Category Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-[#0D1421]/80 p-1.5 backdrop-blur-md">
               {categories.map((category) => {
                 const isSelected = selectedCategory === category;
                 return (
@@ -159,17 +166,17 @@ export function ProjectsSection({
                     type="button"
                     onClick={() => setSelectedCategory(category)}
                     className={[
-                      "relative rounded-full border px-4 py-1.5 text-xs font-medium transition-colors",
+                      "relative rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-colors",
                       isSelected
-                        ? "border-transparent text-white"
-                        : "border-[var(--border-glass)] bg-[#090B16]/85 text-[var(--text-muted)] hover:border-[var(--border-glass-hover)] hover:text-white",
+                        ? "text-[#080B12]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
                     ].join(" ")}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="project-category-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="btn-resq-primary absolute inset-0 rounded-full"
+                        className="btn-nexus-primary absolute inset-0 rounded-full"
                       />
                     )}
                     <span className="relative z-10">{category}</span>
@@ -254,14 +261,31 @@ export function ProjectsSection({
         ) : (
           <motion.div
             layout
-            className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12"
           >
             {filteredProjects.map((project, index) => {
               const matched = doesProjectMatchSkill(project, activeSkill);
               const dimmed = Boolean(activeSkill) && !matched;
+              const isLeadEditorial =
+                filteredProjects.length >= 4 && index === 0;
+              const isSecondaryEditorial =
+                filteredProjects.length >= 4 && index === 1;
+              const spanClass = isLeadEditorial
+                ? "lg:col-span-7"
+                : isSecondaryEditorial
+                  ? "lg:col-span-5"
+                  : filteredProjects.length === 1
+                    ? "lg:col-span-12"
+                    : filteredProjects.length === 2
+                      ? "lg:col-span-6"
+                      : "lg:col-span-4";
 
               return (
-                <MotionReveal key={project.id} delay={index * 0.05}>
+                <MotionReveal
+                  key={project.id}
+                  delay={index * 0.05}
+                  className={spanClass}
+                >
                   <SpotlightCard
                     data-cursor="project"
                     highlighted={matched}
@@ -275,42 +299,67 @@ export function ProjectsSection({
                         openProjectDrawer(project);
                       }
                     }}
-                    className={[
-                      "group flex h-full cursor-pointer flex-col justify-between p-6 focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-primary-rgb),0.55)]",
-                      matched ? "resq-indigo-panel" : "resq-surface-card",
-                    ].join(" ")}
+                    className="nexus-glass-card group flex h-full cursor-pointer flex-col justify-between p-5 sm:p-6 focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-primary-rgb),0.55)]"
                   >
                     <div className="flex h-full flex-col justify-between">
                       <div>
-                        <div className="flex items-start justify-between gap-2">
-                          {/* Resq 3D Layered Glass Squircle Index Badge */}
-                          <div className="flex items-center gap-3">
-                            <div className="relative flex h-10 w-10 items-center justify-center">
-                              <span
-                                aria-hidden="true"
-                                className="absolute -top-1 -right-1 h-8 w-8 rotate-6 rounded-xl bg-[rgba(var(--accent-secondary-rgb),0.22)] ring-1 ring-white/15"
-                              />
-                              <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-[#12162A] font-mono text-xs font-bold text-white shadow-lg">
-                                0{index + 1}
-                              </span>
-                            </div>
-                            <div className="space-y-0.5">
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        {/* Software Product UI Frame Preview with Hover Zoom */}
+                        <div className="relative mb-5 overflow-hidden rounded-xl border border-[var(--border-glass)] bg-[#080B12] p-4">
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(var(--accent-primary-rgb),0.18),rgba(var(--accent-secondary-rgb),0.1)_48%,transparent_75%)] opacity-85 transition-opacity duration-500 group-hover:opacity-100"
+                          />
+
+                          <div className="relative z-10 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                            <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+                              <div className="flex items-center gap-1.5">
+                                <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+                                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                                  {project.shortTitle}
+                                </span>
+                              </div>
+                              <span className="rounded-full border border-[rgba(var(--accent-primary-rgb),0.35)] bg-[rgba(var(--accent-primary-rgb),0.12)] px-2 py-0.5 font-mono text-[10px] text-[var(--accent-tertiary)]">
                                 {project.status}
                               </span>
-                              <p className="font-mono text-[10px] text-[var(--text-muted)]">
-                                {project.projectType}
-                              </p>
+                            </div>
+
+                            {/* Architectural Layers Mini-Preview */}
+                            <div className="mt-3 grid grid-cols-2 gap-2">
+                              {project.architecture.slice(0, 2).map((node) => (
+                                <div
+                                  key={node.id}
+                                  className="rounded-lg border border-white/[0.07] bg-[#0D1421]/85 px-2.5 py-2"
+                                >
+                                  <p className="truncate font-mono text-[9px] uppercase text-[var(--accent-primary)]">
+                                    {node.layer}
+                                  </p>
+                                  <p className="mt-0.5 truncate text-[11px] font-medium text-[var(--text-primary)]">
+                                    {node.title}
+                                  </p>
+                                </div>
+                              ))}
                             </div>
                           </div>
-
-                          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[var(--text-muted)] transition-all group-hover:border-[var(--accent-secondary)] group-hover:text-white">
-                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          </span>
                         </div>
 
-                        <h3 className="mt-5 text-lg font-semibold leading-snug text-white">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-secondary)]">
+                            0{index + 1} · {project.projectType}
+                          </span>
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`Open ${project.shortTitle} on GitHub`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[rgba(var(--accent-primary-rgb),0.5)] hover:text-[var(--accent-primary)]"
+                          >
+                            <GithubIcon className="h-3 w-3" />
+                            <span>Source</span>
+                          </a>
+                        </div>
+
+                        <h3 className="font-display mt-3 text-lg font-semibold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
                           {project.title}
                         </h3>
 
@@ -319,7 +368,7 @@ export function ProjectsSection({
                         </p>
                       </div>
 
-                      <div className="mt-6 border-t border-white/[0.08] pt-4">
+                      <div className="mt-5 border-t border-[var(--border-glass)] pt-4">
                         <div className="flex flex-wrap gap-1.5">
                           {project.techStack.map((tech) => {
                             const isTechMatched =
@@ -329,10 +378,10 @@ export function ProjectsSection({
                               <span
                                 key={tech}
                                 className={[
-                                  "rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors",
+                                  "rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors",
                                   isTechMatched
-                                    ? "border-white/30 bg-white text-[#11131A]"
-                                    : "border-white/10 bg-white/[0.04] text-[var(--text-secondary)]",
+                                    ? "border-[var(--accent-primary)] bg-[rgba(var(--accent-primary-rgb),0.2)] font-semibold text-[var(--accent-tertiary)]"
+                                    : "border-[var(--border-glass)] bg-white/[0.03] text-[var(--text-secondary)]",
                                 ].join(" ")}
                               >
                                 {tech}
@@ -340,8 +389,8 @@ export function ProjectsSection({
                             );
                           })}
                         </div>
-                        <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[var(--accent-secondary)] transition-colors group-hover:text-white">
-                          <span>Inspect architecture</span>
+                        <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-primary)] transition-colors group-hover:text-[var(--accent-tertiary)]">
+                          <span>Inspect architecture &amp; breakdown</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </p>
                       </div>
@@ -468,7 +517,7 @@ export function ProjectsSection({
                         className={[
                           "relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors",
                           isTabActive
-                            ? "font-semibold text-[var(--text-primary)]"
+                            ? "font-semibold text-[#080B12]"
                             : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
                         ].join(" ")}
                       >
@@ -480,7 +529,7 @@ export function ProjectsSection({
                               stiffness: 380,
                               damping: 32,
                             }}
-                            className="btn-resq-primary absolute inset-0 rounded-lg"
+                            className="btn-nexus-primary absolute inset-0 rounded-lg"
                           />
                         )}
                         <span className="relative z-10 inline-flex items-center gap-1.5">

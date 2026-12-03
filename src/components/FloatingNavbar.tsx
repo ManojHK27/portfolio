@@ -12,10 +12,11 @@ export interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Overview" },
-  { id: "skills", label: "Skills & Bento" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  { id: "experience", label: "Timeline" },
+  { id: "research", label: "Research" },
+  { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -132,25 +133,27 @@ export function FloatingNavbar({
       <nav
         aria-label="Primary navigation"
         className={[
-          "mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border px-3 py-2 backdrop-blur-xl transition-all duration-300 sm:px-5",
+          "mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border px-3.5 py-2 backdrop-blur-xl transition-all duration-300 sm:px-5",
           scrolled
-            ? "border-[var(--border-glass-hover)] bg-[#0C0E18]/85 shadow-[0_16px_44px_-12px_rgba(0,0,0,0.9),0_0_24px_-10px_rgba(var(--accent-primary-rgb),0.35)]"
-            : "border-[var(--border-glass)] bg-[#0C0E18]/65",
+            ? "border-[rgba(var(--accent-primary-rgb),0.26)] bg-[#080B12]/90 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.9),0_0_26px_-8px_rgba(var(--accent-primary-rgb),0.3)]"
+            : "border-[var(--border-glass)] bg-[#0D1421]/60",
         ].join(" ")}
       >
-        {/* Left: Resq.io style crisp white wordmark + live emerald dot */}
+        {/* Left: Space Grotesk NEXUS Monogram & Wordmark */}
         <button
           type="button"
           onClick={() => scrollToSection("overview")}
-          className="group flex items-center gap-2 rounded-full px-1.5 py-1 text-left transition-opacity hover:opacity-90"
+          className="group flex items-center gap-2.5 rounded-full px-1 py-0.5 text-left transition-opacity hover:opacity-90"
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(34,197,94,0.8)]" />
-          <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
-            manoj<span className="text-[var(--accent-secondary)]">.io</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] font-display text-xs font-bold text-[var(--accent-primary)]">
+            M
+          </span>
+          <span className="font-display text-sm font-bold tracking-wider uppercase text-[var(--text-primary)]">
+            NEXUS<span className="text-[var(--accent-primary)]">.</span>
           </span>
         </button>
 
-        {/* Center: Clean horizontal sentence-case links inside the single glass pill */}
+        {/* Center: Minimal Navigation Links with Cyan Active Indicator & Hover Underline */}
         <div className="hidden items-center gap-1 lg:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -160,26 +163,28 @@ export function FloatingNavbar({
                 type="button"
                 onClick={() => scrollToSection(item.id)}
                 className={[
-                  "relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+                  "group relative px-3 py-1.5 text-xs font-medium transition-colors",
                   isActive
-                    ? "text-[var(--text-primary)]"
+                    ? "text-[var(--accent-primary)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
                 ].join(" ")}
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="active-nav-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-white/[0.08] ring-1 ring-white/10"
-                  />
-                )}
                 <span className="relative z-10">{item.label}</span>
+                {isActive ? (
+                  <motion.span
+                    layoutId="active-nav-underline"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute right-2.5 bottom-0.5 left-2.5 h-0.5 rounded-full bg-[var(--accent-primary)] shadow-[0_0_10px_rgba(var(--accent-primary-rgb),0.85)]"
+                  />
+                ) : (
+                  <span className="absolute right-3 bottom-0.5 left-3 h-px origin-left scale-x-0 bg-[rgba(var(--accent-primary-rgb),0.6)] transition-transform duration-200 group-hover:scale-x-100" />
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Right: Theme Switcher + Command Shortcut + Glowing Electric Indigo Resume Pill */}
+        {/* Right: Theme Vibe Switcher + Command Shortcut + Glowing Resume Pill */}
         <div className="flex items-center gap-2">
           {/* Live Theme Vibe Switcher */}
           <div ref={themeMenuRef} className="relative">
@@ -191,7 +196,7 @@ export function FloatingNavbar({
                 aria-label="Switch portfolio color theme"
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-glass-hover)] hover:text-[var(--text-primary)]"
               >
-                <Palette className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                <Palette className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                 <span className="hidden text-[11px] sm:inline">
                   {currentThemeObj.shortName}
                 </span>
@@ -214,7 +219,7 @@ export function FloatingNavbar({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute right-0 mt-3 w-72 overflow-hidden rounded-2xl border border-[var(--border-glass-hover)] bg-[#090B16]/95 p-2 shadow-2xl backdrop-blur-xl"
+                  className="absolute right-0 mt-3 w-72 overflow-hidden rounded-2xl border border-[var(--border-glass-hover)] bg-[#0D1421]/95 p-2 shadow-2xl backdrop-blur-xl"
                 >
                   <p className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                     Theme Vibe Switcher
@@ -233,7 +238,7 @@ export function FloatingNavbar({
                           className={[
                             "flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
                             selected
-                              ? "border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.16)]"
+                              ? "border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)]"
                               : "border border-transparent hover:bg-white/[0.04]",
                           ].join(" ")}
                         >
@@ -243,7 +248,7 @@ export function FloatingNavbar({
                                 {theme.name}
                               </span>
                               {selected && (
-                                <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                                <Check className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                               )}
                             </div>
                             <p className="truncate font-mono text-[10px] text-[var(--text-muted)]">
@@ -275,22 +280,22 @@ export function FloatingNavbar({
             aria-label="Open quick command menu"
             className="hidden items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-glass-hover)] hover:text-[var(--text-primary)] sm:inline-flex"
           >
-            <Command className="h-3 w-3 text-[var(--accent-secondary)]" />
+            <Command className="h-3 w-3 text-[var(--accent-primary)]" />
             <kbd className="font-mono text-[10px]">⌘K</kbd>
           </button>
 
-          <MagneticWrap strength={0.2}>
+          <MagneticWrap strength={0.22}>
             <button
               type="button"
               onClick={onOpenResume}
-              className="btn-resq-primary inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
+              className="btn-nexus-primary inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
             >
               <FileText className="h-3.5 w-3.5" />
               <span>Resume</span>
             </button>
           </MagneticWrap>
 
-          {/* Mobile menu toggle */}
+          {/* Animated Hamburger Menu Toggle */}
           <button
             type="button"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}

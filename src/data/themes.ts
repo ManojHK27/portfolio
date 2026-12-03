@@ -1,4 +1,5 @@
 export type ThemeId =
+  | "nexus"
   | "resq"
   | "cerbo"
   | "solar-ember"
@@ -14,6 +15,13 @@ export interface PortfolioTheme {
 }
 
 export const PORTFOLIO_THEMES: PortfolioTheme[] = [
+  {
+    id: "nexus",
+    name: "NEXUS Futuristic",
+    shortName: "NEXUS",
+    description: "Deep Space · Electric Cyan · Neon Violet & Ice Blue",
+    swatches: ["#00D9FF", "#7865FF", "#B9F5FF"],
+  },
   {
     id: "resq",
     name: "Resq Obsidian",

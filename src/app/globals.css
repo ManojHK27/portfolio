@@ -1,14 +1,42 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 /* ==========================================================================
-   Theme 1 (Default): Resq Obsidian — Pitch Black + Electric Indigo + Magenta
+   Theme 1 (Default): NEXUS — Beyond the Interface (#080B12 / #00D9FF / #7865FF)
    ========================================================================== */
 :root,
+[data-theme="nexus"] {
+  color-scheme: dark;
+  --bg-canvas: #080b12;
+  --bg-surface: #0d1421;
+  --bg-surface-elevated: #111827;
+  --border-glass: rgba(185, 245, 255, 0.12);
+  --border-glass-hover: rgba(0, 217, 255, 0.36);
+
+  --accent-primary: #00d9ff;
+  --accent-secondary: #7865ff;
+  --accent-tertiary: #b9f5ff;
+  --accent-tertiary-deep: #00b8d9;
+
+  --accent-primary-rgb: 0, 217, 255;
+  --accent-secondary-rgb: 120, 101, 255;
+  --accent-tertiary-rgb: 185, 245, 255;
+
+  --text-primary: #f3f6fc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --cursor-project-ink: #080b12;
+}
+
+/* ==========================================================================
+   Theme 2: Resq Obsidian — Pitch Black + Electric Indigo + Magenta
+   ========================================================================== */
 [data-theme="resq"] {
   color-scheme: dark;
   --bg-canvas: #030306;
@@ -30,6 +58,7 @@
   --text-secondary: #e2e8f0;
   --text-muted: #8e94a8;
   --text-subtle: #646b80;
+  --cursor-project-ink: #ffffff;
 }
 
 /* ==========================================================================
@@ -266,11 +295,64 @@ body {
 /* Subtle cosmic telemetry dot-matrix backdrop */
 .bg-engineering-grid {
   background-image:
-    radial-gradient(rgba(165, 180, 255, 0.075) 1px, transparent 1px),
-    linear-gradient(to right, rgba(140, 155, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(140, 155, 255, 0.018) 1px, transparent 1px);
-  background-size: 26px 26px, 76px 76px, 76px 76px;
+    radial-gradient(rgba(var(--accent-tertiary-rgb), 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(var(--accent-primary-rgb), 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--accent-secondary-rgb), 0.025) 1px, transparent 1px);
+  background-size: 28px 28px, 84px 84px, 84px 84px;
   background-position: 0 0, 0 0, 0 0;
+}
+
+/* NEXUS Glassmorphic Surface & Buttons */
+.nexus-glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(var(--accent-primary-rgb), 0.045),
+    rgba(13, 20, 33, 0.86) 36%,
+    rgba(17, 24, 39, 0.92) 100%
+  );
+  backdrop-filter: blur(18px);
+}
+
+.btn-nexus-primary {
+  background: linear-gradient(
+    135deg,
+    var(--accent-primary) 0%,
+    var(--accent-secondary) 100%
+  );
+  color: var(--cursor-project-ink, #080b12);
+  border: 1px solid rgba(var(--accent-tertiary-rgb), 0.45);
+  box-shadow: 0 10px 30px -6px rgba(var(--accent-primary-rgb), 0.55);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease, box-shadow 200ms ease;
+}
+
+.btn-nexus-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 36px -4px rgba(var(--accent-primary-rgb), 0.72);
+}
+
+.btn-nexus-glass {
+  background: rgba(13, 20, 33, 0.72);
+  color: var(--text-primary);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(12px);
+  transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.btn-nexus-glass:hover {
+  border-color: rgba(var(--accent-primary-rgb), 0.5);
+  background: rgba(17, 24, 39, 0.9);
+  box-shadow: 0 0 24px -6px rgba(var(--accent-primary-rgb), 0.35);
+}
+
+.nexus-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(var(--accent-primary-rgb), 0.45),
+    rgba(var(--accent-secondary-rgb), 0.45),
+    transparent
+  );
 }
 
 /* Animated gradient text & highlights */
@@ -396,10 +478,15 @@ body {
 }
 
 .custom-cursor-ring[data-mode="project"] {
-  width: 116px;
-  height: 32px;
-  border-color: rgba(255, 255, 255, 0.24);
-  background: var(--accent-primary);
+  width: 96px;
+  height: 30px;
+  border-color: rgba(var(--accent-tertiary-rgb), 0.55);
+  background: linear-gradient(
+    90deg,
+    var(--accent-primary),
+    var(--accent-secondary)
+  );
+  color: var(--cursor-project-ink, #080b12);
   box-shadow: 0 8px 28px -4px rgba(var(--accent-primary-rgb), 0.72);
 }
 

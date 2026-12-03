@@ -2,9 +2,11 @@
 
 import React, { useMemo } from "react";
 import {
-  ArrowDownRight,
   Cloud,
-  Cpu,
+  Code2,
+  Compass,
+  Database,
+  Globe,
   GraduationCap,
   Layers,
   Server,
@@ -13,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
-import { MagneticWrap } from "./MagneticButton";
 import { MotionReveal } from "./MotionReveal";
 import { SpotlightCard } from "./SpotlightCard";
 
@@ -25,36 +26,17 @@ interface BentoSkillsSectionProps {
   matchingProjectCount: number;
 }
 
-const HUB_NODES = [
-  {
-    title: "Backend APIs",
-    caption:
-      "Designing reliable Java, Spring Boot, Flask, and REST services backed by clean SQL schemas.",
-    icon: Server,
-  },
-  {
-    title: "AI & Generative Workflows",
-    caption:
-      "Trained via IBM SkillsBuild & Microsoft + LinkedIn Learning in practical generative AI pipelines.",
-    icon: Sparkles,
-  },
-  {
-    title: "Cloud & DevOps",
-    caption:
-      "Hands-on with AWS workshops, Git workflows, deployment automation, and environment observability.",
-    icon: Cloud,
-  },
-  {
-    title: "Algorithms & DSA",
-    caption:
-      "Consistent LeetCode practice sharpening logical thinking, debugging speed, and code clarity.",
-    icon: Cpu,
-  },
-] as const;
+interface DashboardGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  skills: string[];
+}
 
 /**
- * Resq-inspired Unified Engineering Hub + Asymmetric 2x2 Capabilities Bento
- * with interactive skill constellation filtering and stacked resolution cards.
+ * NEXUS Section 01 (Editorial About & Academic Timeline) + Section 02 (Interactive Skills Dashboard).
+ * Preserves all verified portfolio content with zero invented skill percentages.
  */
 export function BentoSkillsSection({
   selectedSkill,
@@ -64,7 +46,55 @@ export function BentoSkillsSection({
   matchingProjectCount,
 }: BentoSkillsSectionProps) {
   const activeSkill = hoveredSkill ?? selectedSkill;
-  const { personal, education, skillGroups } = portfolioData;
+  const { personal, education } = portfolioData;
+
+  const dashboardGroups: DashboardGroup[] = useMemo(
+    () => [
+      {
+        id: "programming",
+        title: "Programming Languages",
+        subtitle: "Core application & algorithmic languages",
+        icon: <Code2 className="h-4 w-4 text-[var(--accent-primary)]" />,
+        skills: ["Python", "Java", "SQL", "C"],
+      },
+      {
+        id: "backend",
+        title: "Backend & APIs",
+        subtitle: "REST services, web frameworks & servlets",
+        icon: <Server className="h-4 w-4 text-[var(--accent-secondary)]" />,
+        skills: ["Spring Boot", "REST API", "Flask", "Java Servlets"],
+      },
+      {
+        id: "databases-web",
+        title: "Databases & Tooling",
+        subtitle: "Relational storage, markup & development tools",
+        icon: <Database className="h-4 w-4 text-[var(--accent-tertiary)]" />,
+        skills: ["MySQL", "H2 Database", "HTML", "CSS", "VS Code"],
+      },
+      {
+        id: "cloud-devops",
+        title: "Cloud & DevOps",
+        subtitle: "Automation workflows & cloud exposure",
+        icon: <Cloud className="h-4 w-4 text-[var(--accent-primary)]" />,
+        skills: ["DevOps", "Git & GitHub", "AWS (Learning)"],
+      },
+      {
+        id: "soft-skills",
+        title: "Engineering Mindset",
+        subtitle: "Problem solving & collaborative execution",
+        icon: <Layers className="h-4 w-4 text-[var(--accent-secondary)]" />,
+        skills: [
+          "Problem Solving",
+          "Logical Thinking",
+          "Team Collaboration",
+          "Adaptability",
+          "Quick Learner",
+          "Time Management",
+        ],
+      },
+    ],
+    []
+  );
 
   const isSkillMatchedInProjects = (skillName: string) =>
     portfolioData.projects.some(
@@ -77,7 +107,6 @@ export function BentoSkillsSection({
         )
     );
 
-  // Find all skills sharing projects with `activeSkill`
   const connectedSkills = useMemo(() => {
     const connected = new Set<string>();
     if (!activeSkill) return connected;
@@ -99,393 +128,280 @@ export function BentoSkillsSection({
   }, [activeSkill]);
 
   return (
-    <section id="skills" className="scroll-mt-24 py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Part 1: Resq Unified Engineering Hub (2x2 Cards -> Circuit Tracks -> Glowing AI Core) */}
-        <MotionReveal>
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-5xl">
-              Unified engineering platform
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-              From backend data modeling to AI-assisted interfaces and cloud
-              fundamentals, every layer connects into resilient shipped work.
-            </p>
-          </div>
-        </MotionReveal>
+    <>
+      {/* =====================================================================
+          SECTION 01: EDITORIAL ABOUT & ACADEMIC TIMELINE
+          ===================================================================== */}
+      <section id="about" className="relative scroll-mt-24 py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="nexus-divider mb-14" />
 
-        <MotionReveal delay={0.05}>
-          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-            {/* Left 2x2 Domain Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-              {HUB_NODES.map((node) => {
-                const Icon = node.icon;
-                return (
-                  <div
-                    key={node.title}
-                    className="resq-surface-card rounded-2xl border border-[var(--border-glass)] p-5 transition-colors hover:border-[var(--border-glass-hover)]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-glass-hover)] bg-white/[0.04] text-[var(--accent-secondary)]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <h3 className="text-sm font-semibold text-white">
-                        {node.title}
-                      </h3>
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-                      {node.caption}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Right: Circuit Tracks + Glowing AI Silicon Core Chip */}
-            <div className="relative flex items-center justify-center py-6 lg:col-span-5">
-              {/* Background circuit PCB lines SVG */}
-              <svg
-                viewBox="0 0 360 220"
-                className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 10 55 H 95 L 130 95 H 155"
-                  fill="none"
-                  stroke="rgba(115, 128, 255, 0.32)"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M 10 165 H 95 L 130 125 H 155"
-                  fill="none"
-                  stroke="rgba(115, 128, 255, 0.32)"
-                  strokeWidth="1.5"
-                />
-                <path
-                  d="M 215 95 H 285 L 325 55"
-                  fill="none"
-                  stroke="rgba(115, 128, 255, 0.25)"
-                  strokeWidth="1.2"
-                />
-                <path
-                  d="M 215 125 H 285 L 325 165"
-                  fill="none"
-                  stroke="rgba(232, 46, 111, 0.3)"
-                  strokeWidth="1.2"
-                />
-                <circle cx="10" cy="55" r="3.5" fill="#7380FF" />
-                <circle cx="10" cy="165" r="3.5" fill="#7380FF" />
-                <circle cx="325" cy="55" r="3.5" fill="#7380FF" />
-                <circle cx="325" cy="165" r="3.5" fill="#E82E6F" />
-              </svg>
-
-              {/* Glowing Central Electric-Indigo AI Chip */}
-              <div className="resq-indigo-panel relative z-10 flex h-32 w-32 flex-col items-center justify-center rounded-2xl border border-white/35 shadow-[0_0_70px_-8px_rgba(var(--accent-primary-rgb),0.85)]">
-                <div className="pointer-events-none absolute inset-1 rounded-xl border border-white/20" />
-                <span className="text-3xl font-bold tracking-tight text-white">
-                  AI
-                </span>
-                <span className="mt-1 font-mono text-[10px] tracking-widest uppercase text-indigo-100/80">
-                  Core Stack
-                </span>
-              </div>
-            </div>
-          </div>
-        </MotionReveal>
-
-        {/* Part 2: Asymmetric 2x2 Capabilities Bento ("All-in-one capabilities") */}
-        <MotionReveal delay={0.08}>
-          <div className="mt-20 mb-10 text-center">
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-5xl">
-              All-in-one engineering foundation
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--text-muted)] sm:text-base">
-              Hover or click any technology pill inside the interactive matrix to
-              trace connected skills and filter case studies below.
-            </p>
-          </div>
-        </MotionReveal>
-
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Top-Left (5 cols / ~1/3+): Electric-Indigo Featured Education Card */}
-          <MotionReveal className="lg:col-span-5" delay={0.1}>
-            <div className="resq-indigo-panel relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/20 p-6 sm:p-7">
+          <MotionReveal>
+            <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white">
-                    <GraduationCap className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-xl font-semibold tracking-tight text-white">
-                    Academic Foundation
-                  </h3>
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-indigo-100/85">
-                  Information Science &amp; Engineering track focused on solid
-                  CS theory and practical implementation.
+                <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
+                  01 // Editorial Overview
                 </p>
-
-                <div className="mt-5 space-y-3">
-                  {education.map((edu, index) => (
-                    <div
-                      key={edu.id}
-                      className={[
-                        "rounded-xl border p-3.5",
-                        index === 0
-                          ? "border-white/30 bg-white/15"
-                          : "border-white/15 bg-black/20",
-                      ].join(" ")}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#11131A]">
-                          {edu.scoreOrDetail}
-                        </span>
-                        <span className="text-[11px] text-indigo-100/80">
-                          {edu.periodOrStatus}
-                        </span>
-                      </div>
-                      <h4 className="mt-2 text-sm font-semibold text-white">
-                        {edu.degree}
-                      </h4>
-                      <p className="mt-0.5 text-xs text-indigo-100/80">
-                        {edu.institution}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                  Engineering with clarity &amp; depth
+                </h2>
               </div>
+              <p className="max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+                Combining computer science foundations in Bangalore with
+                hands-on full-stack, generative AI, and automation engineering.
+              </p>
             </div>
           </MotionReveal>
 
-          {/* Top-Right (7 cols): Dark Navy Interactive Skills Matrix (enableTilt=false + fixed h-7 slot) */}
-          <MotionReveal className="lg:col-span-7" delay={0.14}>
-            <SpotlightCard
-              enableTilt={false}
-              className="resq-surface-card flex h-full flex-col justify-between p-6 sm:p-7"
-            >
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] pb-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-glass-hover)] bg-white/[0.05] text-[var(--accent-secondary)]">
-                      <Layers className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-white">
-                        Interactive Skills Matrix
-                      </h3>
-                      <p className="text-xs text-[var(--text-muted)]">
-                        Real-time constellation matching across shipped builds
-                      </p>
-                    </div>
+          {/* Editorial Two-Column Composition */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Left Magazine Spread: Summary, Objective, Interests & Languages */}
+            <div className="flex flex-col gap-5 lg:col-span-7">
+              <MotionReveal delay={0.05}>
+                <SpotlightCard className="nexus-glass-card p-6 sm:p-8">
+                  <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--accent-primary)]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Engineer Dossier</span>
                   </div>
+                  <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)] sm:text-[17px]">
+                    {personal.summary}
+                  </p>
+                </SpotlightCard>
+              </MotionReveal>
 
-                  {selectedSkill && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectSkill(null)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white hover:bg-white/[0.12]"
-                    >
-                      <X className="h-3 w-3" />
-                      <span>Clear ({matchingProjectCount})</span>
-                    </button>
-                  )}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <MotionReveal delay={0.1}>
+                  <SpotlightCard className="nexus-glass-card h-full p-6">
+                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--accent-secondary)]">
+                      <Target className="h-3.5 w-3.5" />
+                      <span>Career Focus</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {personal.careerGoals}
+                    </p>
+                  </SpotlightCard>
+                </MotionReveal>
+
+                <MotionReveal delay={0.15}>
+                  <SpotlightCard className="nexus-glass-card h-full p-6">
+                    <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--accent-tertiary)]">
+                      <Compass className="h-3.5 w-3.5" />
+                      <span>Interests &amp; Languages</span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {personal.interests.map((interest) => (
+                        <span
+                          key={interest}
+                          className="rounded-full border border-[var(--border-glass)] bg-white/[0.03] px-2.5 py-1 text-[11px] text-[var(--text-secondary)]"
+                        >
+                          {interest}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-4 flex items-center gap-2 border-t border-[var(--border-glass)] pt-3 text-xs text-[var(--text-muted)]">
+                      <Globe className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                      <span>{personal.spokenLanguages.join(" · ")}</span>
+                    </div>
+                  </SpotlightCard>
+                </MotionReveal>
+              </div>
+            </div>
+
+            {/* Right Animated Vertical Educational Timeline */}
+            <MotionReveal className="lg:col-span-5" delay={0.12}>
+              <SpotlightCard className="nexus-glass-card h-full p-6 sm:p-8">
+                <div className="flex items-center gap-2.5 border-b border-[var(--border-glass)] pb-4">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(var(--accent-primary-rgb),0.35)] bg-[rgba(var(--accent-primary-rgb),0.12)] text-[var(--accent-primary)]">
+                    <GraduationCap className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-base font-semibold text-[var(--text-primary)]">
+                      Academic Timeline
+                    </h3>
+                    <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                      Formal Engineering &amp; Foundation
+                    </p>
+                  </div>
                 </div>
 
-                {/* Fixed-height status line so hover never shifts layout */}
-                <div className="mt-3 flex h-7 items-center overflow-hidden">
+                <div className="relative mt-6 space-y-6 pl-6">
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-2 bottom-2 left-2 w-px bg-gradient-to-b from-[var(--accent-primary)] via-[var(--accent-secondary)] to-transparent"
+                  />
+
+                  {education.map((edu, idx) => (
+                    <div key={edu.id} className="relative">
+                      <span
+                        className={[
+                          "absolute top-1.5 -left-[21px] h-2.5 w-2.5 rounded-full ring-4 ring-[#080B12]",
+                          idx === 0
+                            ? "bg-[var(--accent-primary)] shadow-[0_0_12px_rgba(var(--accent-primary-rgb),0.9)]"
+                            : "bg-[var(--accent-secondary)]",
+                        ].join(" ")}
+                      />
+
+                      <div className="rounded-xl border border-[var(--border-glass)] bg-white/[0.02] p-4 transition-colors hover:border-[rgba(var(--accent-primary-rgb),0.35)]">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-semibold text-[var(--accent-primary)]">
+                            {edu.scoreOrDetail}
+                          </span>
+                          <span className="font-mono text-[10px] text-[var(--text-subtle)]">
+                            {edu.periodOrStatus}
+                          </span>
+                        </div>
+                        <h4 className="font-display mt-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                          {edu.degree}
+                        </h4>
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                          {edu.institution}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </SpotlightCard>
+            </MotionReveal>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 02: INTERACTIVE TECHNICAL SKILLS DASHBOARD
+          ===================================================================== */}
+      <section id="skills" className="relative scroll-mt-24 py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="nexus-divider mb-14" />
+
+          <MotionReveal>
+            <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+              <div>
+                <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
+                  02 // Interactive Technical Dashboard
+                </p>
+                <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                  Architecture &amp; Skill Matrix
+                </h2>
+              </div>
+
+              <div className="flex flex-col items-start gap-2 sm:items-end">
+                {/* Fixed-height status bar so hover/selection never jumps layout */}
+                <div className="flex h-7 items-center">
                   {activeSkill ? (
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-                      <span className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
-                        Active:{" "}
-                        <strong className="text-white">{activeSkill}</strong> ·{" "}
-                        {connectedSkills.size} co-occurring tags
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.1)] px-3 py-1 font-mono text-[11px] text-[var(--text-primary)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+                      <span>
+                        Active: <strong>{activeSkill}</strong> ·{" "}
+                        {connectedSkills.size} connected tags
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xs text-[var(--text-subtle)]">
-                      Hover or click any pill below to isolate matching builds
+                    <span className="font-mono text-xs text-[var(--text-muted)]">
+                      Hover or click any skill to highlight matching projects
                     </span>
                   )}
                 </div>
 
-                {/* Skill Groups */}
-                <div className="mt-3 space-y-4">
-                  {skillGroups.map((group) => (
-                    <div key={group.id}>
-                      <p className="mb-2 text-[11px] font-medium text-[var(--text-muted)]">
-                        {group.title}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {group.items.map((skill) => {
-                          const lower = skill.name.toLowerCase();
-                          const isSelected =
-                            selectedSkill?.toLowerCase() === lower;
-                          const isHovered =
-                            hoveredSkill?.toLowerCase() === lower;
-                          const isConnected = connectedSkills.has(lower);
-                          const hasProjects = isSkillMatchedInProjects(
-                            skill.name
-                          );
-
-                          return (
-                            <button
-                              key={skill.name}
-                              type="button"
-                              onMouseEnter={() => onHoverSkill(skill.name)}
-                              onMouseLeave={() => onHoverSkill(null)}
-                              onClick={() => {
-                                const next = isSelected ? null : skill.name;
-                                onSelectSkill(next);
-                                if (next) {
-                                  document
-                                    .getElementById("projects")
-                                    ?.scrollIntoView({ behavior: "smooth" });
-                                }
-                              }}
-                              className={[
-                                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                                isSelected || isHovered
-                                  ? "border-white/30 bg-[var(--accent-primary)] text-white shadow-[0_0_20px_-4px_rgba(var(--accent-primary-rgb),0.7)]"
-                                  : isConnected
-                                    ? "border-[rgba(var(--accent-secondary-rgb),0.6)] bg-[rgba(var(--accent-primary-rgb),0.18)] text-white"
-                                    : activeSkill
-                                      ? "border-white/[0.06] bg-white/[0.02] text-[var(--text-subtle)] opacity-55 hover:opacity-100"
-                                      : "border-[var(--border-glass)] bg-white/[0.03] text-[var(--text-secondary)] hover:border-[var(--border-glass-hover)] hover:text-white",
-                              ].join(" ")}
-                            >
-                              {hasProjects && (
-                                <span
-                                  className={[
-                                    "h-1.5 w-1.5 rounded-full",
-                                    isSelected || isHovered
-                                      ? "bg-white"
-                                      : isConnected
-                                        ? "bg-emerald-400"
-                                        : "bg-[var(--accent-secondary)]",
-                                  ].join(" ")}
-                                />
-                              )}
-                              <span>{skill.name}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </SpotlightCard>
-          </MotionReveal>
-
-          {/* Bottom-Left (7 cols): Quick Engineering Resolution Mockup + Core Interests */}
-          <MotionReveal className="lg:col-span-7" delay={0.18}>
-            <SpotlightCard className="resq-surface-card flex h-full flex-col justify-between p-6 sm:p-7">
-              {/* Resq-style Stacked Floating Resolution Stream Mockup */}
-              <div className="space-y-3 rounded-2xl border border-white/[0.07] bg-[#0B0D14]/80 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                      Building
-                    </span>
-                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                      SYS-01 · Talent AI Recommender
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-[var(--text-subtle)]">
-                    Python · Flask
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Matching candidate skills against job requirements via NLP &amp;
-                  clean Flask endpoints.
-                </p>
-
-                <div className="rounded-xl bg-white p-3.5 text-[#11131A] shadow-xl">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      Deployed &amp; Verified
-                    </span>
-                    <span className="font-mono text-[10px] text-slate-500">
-                      CERT-06 · BIT Cloud &amp; DevOps
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs font-medium text-slate-700">
-                    All 6 verified certifications &amp; workshop credentials ready
-                    for inspection below.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                  <h3 className="text-lg font-semibold text-white">
-                    Fast engineering execution &amp; interests
-                  </h3>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">
-                    Core domains driving my builds and continuous learning:
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {personal.interests.map((interest) => (
-                    <span
-                      key={interest}
-                      className="rounded-full border border-[var(--border-glass)] bg-white/[0.03] px-3 py-1 text-[11px] text-[var(--text-secondary)]"
-                    >
-                      {interest}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </SpotlightCard>
-          </MotionReveal>
-
-          {/* Bottom-Right (5 cols): Career Goal + Electric-Indigo Pill CTA */}
-          <MotionReveal className="lg:col-span-5" delay={0.22}>
-            <SpotlightCard className="resq-surface-card flex h-full flex-col justify-between p-6 sm:p-7">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-glass-hover)] bg-white/[0.05] text-[var(--accent-tertiary)]">
-                    <Target className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-base font-semibold text-white">
-                    Engineering Objective
-                  </h3>
-                </div>
-
-                <p className="mt-4 text-lg font-medium leading-snug tracking-tight text-white">
-                  &ldquo;{personal.careerGoals}&rdquo;
-                </p>
-
-                <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                  <span>Languages:</span>
-                  {personal.spokenLanguages.map((lang) => (
-                    <span
-                      key={lang}
-                      className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]"
-                    >
-                      {lang}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 border-t border-[var(--border-glass)] pt-5">
-                <MagneticWrap strength={0.2}>
-                  <a
-                    href="#projects"
-                    className="btn-resq-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
+                {selectedSkill && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectSkill(null)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] px-3 py-1 font-mono text-xs font-medium text-[var(--accent-primary)] hover:bg-[rgba(var(--accent-primary-rgb),0.22)]"
                   >
-                    <span>Discover Projects</span>
-                    <ArrowDownRight className="h-3.5 w-3.5" />
-                  </a>
-                </MagneticWrap>
+                    <X className="h-3 w-3" />
+                    <span>Clear Filter ({matchingProjectCount})</span>
+                  </button>
+                )}
               </div>
-            </SpotlightCard>
+            </div>
           </MotionReveal>
+
+          <SpotlightCard
+            enableTilt={false}
+            className="nexus-glass-card p-6 sm:p-8"
+          >
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {dashboardGroups.map((group, index) => (
+                <div
+                  key={group.id}
+                  className={[
+                    "group rounded-2xl border border-[var(--border-glass)] bg-[#080B12]/65 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-primary-rgb),0.42)] hover:shadow-[0_12px_32px_-12px_rgba(var(--accent-primary-rgb),0.3)]",
+                    index === dashboardGroups.length - 1
+                      ? "md:col-span-2 lg:col-span-2"
+                      : "",
+                  ].join(" ")}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                        {group.title}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                        {group.subtitle}
+                      </p>
+                    </div>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border-glass)] bg-white/[0.03] transition-transform duration-300 group-hover:scale-110 group-hover:border-[rgba(var(--accent-primary-rgb),0.45)]">
+                      {group.icon}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {group.skills.map((skillName) => {
+                      const lower = skillName.toLowerCase();
+                      const isSelected = selectedSkill?.toLowerCase() === lower;
+                      const isHovered = hoveredSkill?.toLowerCase() === lower;
+                      const isConnected = connectedSkills.has(lower);
+                      const hasProjects = isSkillMatchedInProjects(skillName);
+
+                      return (
+                        <button
+                          key={skillName}
+                          type="button"
+                          onMouseEnter={() => onHoverSkill(skillName)}
+                          onMouseLeave={() => onHoverSkill(null)}
+                          onClick={() => {
+                            const next = isSelected ? null : skillName;
+                            onSelectSkill(next);
+                            if (next) {
+                              document
+                                .getElementById("projects")
+                                ?.scrollIntoView({ behavior: "smooth" });
+                            }
+                          }}
+                          className={[
+                            "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs transition-all duration-200",
+                            isSelected || isHovered
+                              ? "border-[rgba(var(--accent-primary-rgb),0.8)] bg-[rgba(var(--accent-primary-rgb),0.22)] font-semibold text-[var(--accent-tertiary)] shadow-[0_0_18px_-4px_rgba(var(--accent-primary-rgb),0.65)]"
+                              : isConnected
+                                ? "border-[rgba(var(--accent-secondary-rgb),0.65)] bg-[rgba(var(--accent-secondary-rgb),0.16)] text-[var(--text-primary)]"
+                                : activeSkill
+                                  ? "border-white/[0.06] bg-white/[0.02] text-[var(--text-subtle)] opacity-55 hover:opacity-100"
+                                  : "border-[var(--border-glass)] bg-white/[0.03] text-[var(--text-secondary)] hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--text-primary)]",
+                          ].join(" ")}
+                        >
+                          {hasProjects && (
+                            <span
+                              className={[
+                                "h-1.5 w-1.5 rounded-full",
+                                isSelected || isHovered
+                                  ? "bg-[var(--accent-primary)]"
+                                  : isConnected
+                                    ? "bg-[var(--accent-secondary)]"
+                                    : "bg-[rgba(var(--accent-primary-rgb),0.6)]",
+                              ].join(" ")}
+                            />
+                          )}
+                          <span>{skillName}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </SpotlightCard>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

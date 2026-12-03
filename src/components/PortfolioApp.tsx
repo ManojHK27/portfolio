@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, ArrowUp, CheckCircle2 } from "lucide-react";
 import { portfolioData, type ProjectItem } from "@/data/portfolio";
 import { PORTFOLIO_THEMES, type ThemeId } from "@/data/themes";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
@@ -12,8 +12,10 @@ import { ContactSection } from "./ContactSection";
 import { FloatingNavbar } from "./FloatingNavbar";
 import { HeroSection } from "./HeroSection";
 import { InteractiveCursor } from "./InteractiveCursor";
+import { LearningJourneySection } from "./LearningJourneySection";
 import { ParticleGridCanvas } from "./ParticleGridCanvas";
 import { ProjectsSection } from "./ProjectsSection";
+import { ResearchSection } from "./ResearchSection";
 import { ResumeModal } from "./ResumeModal";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { TimelineSection } from "./TimelineSection";
@@ -29,7 +31,7 @@ interface ToastState {
  * skill-to-project highlighting, command palette, resume modal, and toasts.
  */
 export function PortfolioApp() {
-  const [activeTheme, setActiveTheme] = useState<ThemeId>("resq");
+  const [activeTheme, setActiveTheme] = useState<ThemeId>("nexus");
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -134,63 +136,85 @@ export function PortfolioApp() {
             onSelectProject={setActiveProject}
           />
 
+          <ResearchSection onSelectProject={setActiveProject} />
+
+          <LearningJourneySection />
+
           <TimelineSection />
 
           <ContactSection onShowToast={showToast} />
         </main>
 
-        {/* Resq-style Ultra-Minimal Single-Row Footer */}
-        <footer className="border-t border-[var(--border-glass)] bg-[var(--bg-canvas)] py-8">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-[var(--text-muted)] sm:flex-row sm:px-6">
-            <div className="flex flex-wrap items-center justify-center gap-6">
-              <a href="#overview" className="transition-colors hover:text-[var(--text-primary)]">
-                Overview
-              </a>
-              <a href="#skills" className="transition-colors hover:text-[var(--text-primary)]">
-                Platform
-              </a>
-              <a href="#projects" className="transition-colors hover:text-[var(--text-primary)]">
-                Systems
-              </a>
-              <a href="#experience" className="transition-colors hover:text-[var(--text-primary)]">
-                Credentials
-              </a>
-            </div>
+        {/* Minimal Futuristic NEXUS Footer with Glowing Divider & Back-to-Top */}
+        <footer className="bg-[var(--bg-canvas)] pt-6 pb-12">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="nexus-divider mb-8" />
 
-            <div className="flex items-center gap-2 text-[11px] text-[var(--text-subtle)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span>{portfolioData.personal.displayName} · {portfolioData.personal.location}</span>
-            </div>
+            <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
+              {/* Brand Logo & Copyright */}
+              <div className="flex flex-col items-center gap-1.5 sm:items-start">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] font-display text-[10px] font-bold text-[var(--accent-primary)]">
+                    M
+                  </span>
+                  <span className="font-display text-sm font-bold tracking-wider uppercase text-[var(--text-primary)]">
+                    NEXUS<span className="text-[var(--accent-primary)]">.</span>
+                  </span>
+                </div>
+                <p className="font-mono text-[11px] text-[var(--text-subtle)]">
+                  © 2026 {portfolioData.personal.displayName} · Beyond the Interface
+                </p>
+              </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-5">
-              <button
-                type="button"
-                onClick={() => setResumeOpen(true)}
-                className="transition-colors hover:text-[var(--text-primary)]"
-              >
-                Resume PDF
-              </button>
-              <a
-                href={portfolioData.personal.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text-primary)]"
-              >
-                <GithubIcon className="h-3.5 w-3.5" />
-                <span>GitHub</span>
-              </a>
-              <a
-                href={portfolioData.personal.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--text-primary)]"
-              >
-                <LinkedinIcon className="h-3.5 w-3.5" />
-                <span>LinkedIn</span>
-              </a>
-              <a href="#contact" className="transition-colors hover:text-[var(--text-primary)]">
-                Contact
-              </a>
+              {/* Navigation Links */}
+              <div className="flex flex-wrap items-center justify-center gap-5 font-mono text-xs text-[var(--text-muted)]">
+                <a href="#about" className="transition-colors hover:text-[var(--accent-primary)]">
+                  About
+                </a>
+                <a href="#skills" className="transition-colors hover:text-[var(--accent-primary)]">
+                  Skills
+                </a>
+                <a href="#projects" className="transition-colors hover:text-[var(--accent-primary)]">
+                  Projects
+                </a>
+                <a href="#research" className="transition-colors hover:text-[var(--accent-primary)]">
+                  Research
+                </a>
+                <a href="#experience" className="transition-colors hover:text-[var(--accent-primary)]">
+                  Experience
+                </a>
+              </div>
+
+              {/* Social Links + Smooth Back-to-Top */}
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={portfolioData.personal.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[#0D1421] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                >
+                  <GithubIcon className="h-4 w-4" />
+                </a>
+                <a
+                  href={portfolioData.personal.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-glass)] bg-[#0D1421] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-secondary)] hover:text-[var(--accent-secondary)]"
+                >
+                  <LinkedinIcon className="h-4 w-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  aria-label="Back to top"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.1)] px-3.5 font-mono text-[11px] font-medium text-[var(--accent-primary)] transition-colors hover:bg-[rgba(var(--accent-primary-rgb),0.2)]"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                  <span>Top</span>
+                </button>
+              </div>
             </div>
           </div>
         </footer>

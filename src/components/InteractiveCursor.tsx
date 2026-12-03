@@ -49,7 +49,7 @@ export function InteractiveCursor() {
       dot.dataset.mode = nextMode;
 
       if (nextMode === "project") {
-        label.textContent = "VIEW CASE ↗";
+        label.textContent = "VIEW ↗";
         label.style.opacity = "1";
       } else {
         label.style.opacity = "0";
@@ -173,7 +173,8 @@ export function InteractiveCursor() {
       >
         <span
           ref={labelRef}
-          className="px-3 font-mono text-[10px] font-bold tracking-wider whitespace-nowrap text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] opacity-0 transition-opacity duration-150"
+          style={{ color: "var(--cursor-project-ink, #080B12)" }}
+          className="px-3 font-mono text-[10px] font-bold tracking-wider whitespace-nowrap opacity-0 transition-opacity duration-150"
         />
       </div>
 

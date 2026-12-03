@@ -163,19 +163,25 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
   return (
     <section id="contact" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="resq-surface-card relative overflow-hidden rounded-3xl border border-[var(--border-glass)] p-6 sm:p-10 lg:p-14">
-          {/* Resq Vertical Spotlight Core Flare */}
+        <div className="nexus-divider mb-14" />
+
+        <div className="nexus-glass-card relative overflow-hidden rounded-3xl border border-[var(--border-glass)] p-6 sm:p-10 lg:p-14">
+          {/* Subtle Ambient Cyan & Violet Spotlight Orbs */}
           <div
             aria-hidden="true"
-            className="resq-bottom-beam pointer-events-none absolute inset-x-0 bottom-0 h-80 opacity-65"
+            className="pointer-events-none absolute -top-24 -left-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(var(--accent-primary-rgb),0.16),transparent_70%)] blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -bottom-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(var(--accent-secondary-rgb),0.16),transparent_70%)] blur-3xl"
           />
 
           <MotionReveal>
             <div className="relative z-10 mb-10 text-center">
-              <p className="text-sm font-medium tracking-tight text-[var(--text-muted)]">
-                manoj<span className="text-[var(--accent-secondary)]">.io</span>
+              <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
+                07 // Direct Link
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
+              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
                 Let&apos;s Build Something Impactful
               </h2>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
@@ -399,23 +405,25 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="btn-resq-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-75"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Sending...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-3.5 w-3.5" />
-                        <span>Send Message</span>
-                      </>
-                    )}
-                  </button>
+                  <MagneticWrap strength={0.22}>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="btn-nexus-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-75"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-3.5 w-3.5" />
+                          <span>Send Message</span>
+                        </>
+                      )}
+                    </button>
+                  </MagneticWrap>
 
                   <span className="font-mono text-[11px] text-[var(--text-subtle)]">
                     Direct delivery to {personal.email}
