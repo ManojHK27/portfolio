@@ -15,7 +15,6 @@ import { InteractiveCursor } from "./InteractiveCursor";
 import { LearningJourneySection } from "./LearningJourneySection";
 import { ParticleGridCanvas } from "./ParticleGridCanvas";
 import { ProjectsSection } from "./ProjectsSection";
-import { ResearchSection } from "./ResearchSection";
 import { ResumeModal } from "./ResumeModal";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { TimelineSection } from "./TimelineSection";
@@ -136,8 +135,6 @@ export function PortfolioApp() {
             onSelectProject={setActiveProject}
           />
 
-          <ResearchSection onSelectProject={setActiveProject} />
-
           <LearningJourneySection />
 
           <TimelineSection />
@@ -145,7 +142,7 @@ export function PortfolioApp() {
           <ContactSection onShowToast={showToast} />
         </main>
 
-        {/* Minimal Futuristic NEXUS Footer with Glowing Divider & Back-to-Top */}
+        {/* Minimal Futuristic Footer with Glowing Divider & Back-to-Top */}
         <footer className="bg-[var(--bg-canvas)] pt-6 pb-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="nexus-divider mb-8" />
@@ -155,14 +152,14 @@ export function PortfolioApp() {
               <div className="flex flex-col items-center gap-1.5 sm:items-start">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] font-display text-[10px] font-bold text-[var(--accent-primary)]">
-                    M
+                    MH
                   </span>
                   <span className="font-display text-sm font-bold tracking-wider uppercase text-[var(--text-primary)]">
-                    NEXUS<span className="text-[var(--accent-primary)]">.</span>
+                    MANOJ<span className="text-[var(--accent-primary)]">.</span>
                   </span>
                 </div>
                 <p className="font-mono text-[11px] text-[var(--text-subtle)]">
-                  © 2026 {portfolioData.personal.displayName} · Beyond the Interface
+                  © 2026 {portfolioData.personal.displayName} · Information Science &amp; Engineering
                 </p>
               </div>
 
@@ -177,8 +174,8 @@ export function PortfolioApp() {
                 <a href="#projects" className="transition-colors hover:text-[var(--accent-primary)]">
                   Projects
                 </a>
-                <a href="#research" className="transition-colors hover:text-[var(--accent-primary)]">
-                  Research
+                <a href="#journey" className="transition-colors hover:text-[var(--accent-primary)]">
+                  Journey
                 </a>
                 <a href="#experience" className="transition-colors hover:text-[var(--accent-primary)]">
                   Experience

@@ -76,7 +76,7 @@ export function HeroSection({
             <MotionReveal delay={0.04}>
               <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--accent-primary-rgb),0.28)] bg-[rgba(var(--accent-primary-rgb),0.08)] px-3.5 py-1.5 font-mono text-[11px] tracking-wider uppercase text-[var(--accent-tertiary)]">
                 <Sparkles className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                <span>NEXUS // Beyond the Interface</span>
+                <span>B.E. ISE // Software, AI &amp; DevOps</span>
               </div>
             </MotionReveal>
 

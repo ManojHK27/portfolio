@@ -75,7 +75,7 @@ export function LearningJourneySection() {
           <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
-                05 // Progression &amp; Roadmap
+                04 // Progression &amp; Roadmap
               </p>
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
                 Engineering Learning Journey

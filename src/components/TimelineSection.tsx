@@ -137,7 +137,7 @@ export function TimelineSection() {
           <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
-                06 // Experience &amp; Certifications
+                05 // Experience &amp; Certifications
               </p>
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
                 Credentials &amp; Milestones

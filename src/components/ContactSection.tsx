@@ -179,7 +179,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
           <MotionReveal>
             <div className="relative z-10 mb-10 text-center">
               <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
-                07 // Direct Link
+                06 // Direct Link
               </p>
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
                 Let&apos;s Build Something Impactful

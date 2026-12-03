@@ -15,7 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  { id: "research", label: "Research" },
+  { id: "journey", label: "Journey" },
   { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ];
@@ -139,17 +139,17 @@ export function FloatingNavbar({
             : "border-[var(--border-glass)] bg-[#0D1421]/60",
         ].join(" ")}
       >
-        {/* Left: Space Grotesk NEXUS Monogram & Wordmark */}
+        {/* Left: Space Grotesk Manoj HK Monogram & Wordmark */}
         <button
           type="button"
           onClick={() => scrollToSection("overview")}
           className="group flex items-center gap-2.5 rounded-full px-1 py-0.5 text-left transition-opacity hover:opacity-90"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] font-display text-xs font-bold text-[var(--accent-primary)]">
-            M
+            MH
           </span>
           <span className="font-display text-sm font-bold tracking-wider uppercase text-[var(--text-primary)]">
-            NEXUS<span className="text-[var(--accent-primary)]">.</span>
+            MANOJ<span className="text-[var(--accent-primary)]">.</span>
           </span>
         </button>
 
