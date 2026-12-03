@@ -160,14 +160,30 @@ function ResumeDocumentSheet() {
           Certifications
         </h3>
         <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-slate-700">
-          {certifications.map((cert) => (
-            <li key={cert.id}>
-              <strong className="text-slate-900">{cert.issuer}</strong> –{" "}
-              {cert.title}
-              {cert.date ? ` (${cert.date})` : ""}
-              {cert.details ? ` · ${cert.details}` : ""}
-            </li>
-          ))}
+          {certifications.map((cert) => {
+            const linkHref = cert.verifyUrl ?? cert.certificateImage;
+            return (
+              <li key={cert.id}>
+                <strong className="text-slate-900">{cert.issuer}</strong> –{" "}
+                {cert.title}
+                {cert.date ? ` (${cert.date})` : ""}
+                {cert.details ? ` · ${cert.details}` : ""}
+                {linkHref && (
+                  <>
+                    {" "}
+                    <a
+                      href={linkHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-blue-700 underline decoration-blue-600/60 underline-offset-2"
+                    >
+                      [View]
+                    </a>
+                  </>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -181,6 +197,19 @@ function ResumeDocumentSheet() {
             <li key={ws.id}>
               <strong className="text-slate-900">{ws.title}</strong> –{" "}
               {ws.organizer} ({ws.date}): {ws.description}
+              {ws.certificateImage && (
+                <>
+                  {" "}
+                  <a
+                    href={ws.certificateImage}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-blue-700 underline decoration-blue-600/60 underline-offset-2"
+                  >
+                    [View]
+                  </a>
+                </>
+              )}
             </li>
           ))}
         </ul>
