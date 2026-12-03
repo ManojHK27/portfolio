@@ -28,7 +28,7 @@ interface ToastState {
  * skill-to-project highlighting, command palette, resume modal, and toasts.
  */
 export function PortfolioApp() {
-  const [activeTheme, setActiveTheme] = useState<ThemeId>("solar-ember");
+  const [activeTheme, setActiveTheme] = useState<ThemeId>("cerbo-volt");
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -138,14 +138,27 @@ export function PortfolioApp() {
           <ContactSection onShowToast={showToast} />
         </main>
 
-        <footer className="border-t border-[var(--border-glass)] py-8">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
-            <p className="font-mono text-xs text-[var(--text-muted)]">
-              {portfolioData.personal.displayName} ·{" "}
-              {portfolioData.personal.role}
-            </p>
-            <div className="flex items-center gap-4 font-mono text-xs text-[var(--text-subtle)]">
+        <footer className="border-t border-[var(--border-glass)] bg-[var(--bg-surface)]/40 py-8">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
+            <div className="flex items-center gap-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.12)] font-mono text-[11px] font-bold text-[var(--accent-primary)]">
+                {portfolioData.personal.initials}
+              </span>
+              <p className="font-mono text-xs text-[var(--text-muted)]">
+                {portfolioData.personal.displayName} ·{" "}
+                {portfolioData.personal.role}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4 font-mono text-xs text-[var(--text-subtle)]">
               <span>{portfolioData.personal.location}</span>
+              <a
+                href={portfolioData.personal.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+              >
+                GitHub
+              </a>
               <button
                 type="button"
                 onClick={() => setResumeOpen(true)}

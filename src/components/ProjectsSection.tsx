@@ -286,11 +286,16 @@ export function ProjectsSection({
                     <div className="flex h-full flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-secondary)]">
-                            <FolderGit2 className="h-3 w-3 text-[var(--accent-primary)]" />
-                            {project.projectType}
-                          </span>
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-glass)] bg-white/[0.02] text-[var(--text-muted)] transition-all group-hover:border-[rgba(var(--accent-primary-rgb),0.5)] group-hover:text-[var(--accent-primary)]">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-[rgba(var(--accent-primary-rgb),0.35)] bg-[rgba(var(--accent-primary-rgb),0.12)] px-1.5 font-mono text-[10px] font-bold text-[var(--accent-primary)]">
+                              0{index + 1}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-secondary)]">
+                              <FolderGit2 className="h-3 w-3 text-[var(--accent-primary)]" />
+                              {project.projectType}
+                            </span>
+                          </div>
+                          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-glass)] bg-white/[0.02] text-[var(--text-muted)] transition-all group-hover:border-[rgba(var(--accent-primary-rgb),0.5)] group-hover:text-[var(--accent-primary)]">
                             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </span>
                         </div>

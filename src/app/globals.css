@@ -6,9 +6,35 @@
 }
 
 /* ==========================================================================
-   Theme 1 (Default): Solar Ember — Warm Carbon + Coral Amber + Biolume Mint
+   Theme 1 (Default): Cerbo Volt — Deep Obsidian + Electric Volt-Lime + Indigo
    ========================================================================== */
 :root,
+[data-theme="cerbo-volt"] {
+  color-scheme: dark;
+  --bg-canvas: #08090e;
+  --bg-surface: #10121b;
+  --bg-surface-elevated: #171a26;
+  --border-glass: rgba(241, 245, 255, 0.085);
+  --border-glass-hover: rgba(196, 248, 42, 0.3);
+
+  --accent-primary: #c4f82a;
+  --accent-secondary: #9b8cff;
+  --accent-tertiary: #38bdf8;
+  --accent-tertiary-deep: #0ea5e9;
+
+  --accent-primary-rgb: 196, 248, 42;
+  --accent-secondary-rgb: 155, 140, 255;
+  --accent-tertiary-rgb: 56, 189, 248;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+}
+
+/* ==========================================================================
+   Theme 2: Solar Ember — Warm Carbon + Coral Amber + Biolume Mint
+   ========================================================================== */
 [data-theme="solar-ember"] {
   color-scheme: dark;
   --bg-canvas: #0a090d;

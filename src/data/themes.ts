@@ -1,4 +1,8 @@
-export type ThemeId = "solar-ember" | "cyber-violet" | "arctic-rose";
+export type ThemeId =
+  | "cerbo-volt"
+  | "solar-ember"
+  | "cyber-violet"
+  | "arctic-rose";
 
 export interface PortfolioTheme {
   id: ThemeId;
@@ -9,6 +13,13 @@ export interface PortfolioTheme {
 }
 
 export const PORTFOLIO_THEMES: PortfolioTheme[] = [
+  {
+    id: "cerbo-volt",
+    name: "Cerbo Volt",
+    shortName: "Cerbo",
+    description: "Deep Obsidian · Electric Volt-Lime · Indigo & Cyan",
+    swatches: ["#C4F82A", "#9B8CFF", "#38BDF8"],
+  },
   {
     id: "solar-ember",
     name: "Solar Ember",

@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
+  Award,
+  Code2,
   FileText,
   GraduationCap,
   MapPin,
@@ -12,6 +14,7 @@ import { portfolioData, type ProjectItem } from "@/data/portfolio";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { DeveloperTerminal } from "./DeveloperTerminal";
 import { MagneticWrap } from "./MagneticButton";
+import { SpotlightCard } from "./SpotlightCard";
 
 const CYCLING_ROLES = [
   "Full-Stack Engineer",
@@ -132,10 +135,10 @@ export function HeroSection({
             </span>
           </div>
 
-          <h1 className="brand-gradient-text text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="brand-gradient-text text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-[4rem] lg:leading-[1.05]">
             {personal.displayName}
           </h1>
-          <p className="mt-3 text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
+          <p className="mt-3 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
             {personal.role}
           </p>
 
@@ -150,17 +153,17 @@ export function HeroSection({
             </span>
           </div>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[17px]">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[17px]">
             {personal.summary}
           </p>
 
           {/* Magnetic Primary Action Buttons */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <MagneticWrap>
               <button
                 type="button"
                 onClick={scrollToProjects}
-                className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-[#0A090D] shadow-[0_0_28px_-4px_rgba(var(--accent-primary-rgb),0.6)] transition-shadow hover:shadow-[0_0_38px_-2px_rgba(var(--accent-secondary-rgb),0.75)]"
+                className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-[#0A090D] shadow-[0_0_28px_-4px_rgba(var(--accent-primary-rgb),0.55)] transition-shadow hover:shadow-[0_0_38px_-2px_rgba(var(--accent-primary-rgb),0.8)]"
               >
                 <span>Explore Projects</span>
                 <ArrowRight className="h-4 w-4" />
@@ -201,6 +204,72 @@ export function HeroSection({
                 <span>LinkedIn</span>
               </a>
             </MagneticWrap>
+          </div>
+
+          {/* Cerbo-Inspired Quick Highlights Bento Strip */}
+          <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <a href="#projects" className="block">
+              <SpotlightCard
+                className="p-3.5"
+                tiltMaxDeg={4}
+                data-cursor="pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    Projects
+                  </span>
+                  <Code2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                </div>
+                <p className="mt-1.5 font-mono text-xl font-bold text-[var(--text-primary)]">
+                  {portfolioData.projects.length}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  Full-Stack, AI &amp; Automation
+                </p>
+              </SpotlightCard>
+            </a>
+
+            <a href="#experience" className="block">
+              <SpotlightCard
+                className="p-3.5"
+                tiltMaxDeg={4}
+                data-cursor="pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    Certificates
+                  </span>
+                  <Award className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                </div>
+                <p className="mt-1.5 font-mono text-xl font-bold text-[var(--text-primary)]">
+                  {portfolioData.certifications.length}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  IBM, Microsoft, DevOps &amp; BIT
+                </p>
+              </SpotlightCard>
+            </a>
+
+            <a href="#skills" className="block">
+              <SpotlightCard
+                className="p-3.5"
+                tiltMaxDeg={4}
+                data-cursor="pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    B.E. ISE
+                  </span>
+                  <GraduationCap className="h-3.5 w-3.5 text-[var(--accent-tertiary)]" />
+                </div>
+                <p className="mt-1.5 font-mono text-xl font-bold text-[var(--text-primary)]">
+                  2028
+                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  {primaryEdu.scoreOrDetail}
+                </p>
+              </SpotlightCard>
+            </a>
           </div>
         </motion.div>
 
