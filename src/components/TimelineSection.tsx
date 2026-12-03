@@ -12,7 +12,8 @@ import {
   Calendar,
   Check,
   ExternalLink,
-  Eye,
+  Layers,
+  Search,
   ShieldCheck,
   Sparkles,
   Wrench,
@@ -20,7 +21,6 @@ import {
 } from "lucide-react";
 import { portfolioData, type TimelineEntry } from "@/data/portfolio";
 import { MotionReveal } from "./MotionReveal";
-import { SpotlightCard } from "./SpotlightCard";
 
 type TimelineFilter = "All" | TimelineEntry["kind"];
 
@@ -32,77 +32,121 @@ const KIND_STYLES: Record<
     badge:
       "border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.12)] text-[var(--accent-primary)]",
     icon: <Briefcase className="h-3.5 w-3.5" />,
-    dotColor: "var(--accent-primary)",
+    dotColor: "#00D9FF",
   },
   Workshop: {
     badge:
       "border-[rgba(var(--accent-secondary-rgb),0.4)] bg-[rgba(var(--accent-secondary-rgb),0.12)] text-[var(--accent-secondary)]",
     icon: <Wrench className="h-3.5 w-3.5" />,
-    dotColor: "var(--accent-secondary)",
+    dotColor: "#7865FF",
   },
   Certification: {
     badge:
       "border-[rgba(var(--accent-tertiary-rgb),0.4)] bg-[rgba(var(--accent-tertiary-rgb),0.12)] text-[var(--accent-tertiary)]",
     icon: <Award className="h-3.5 w-3.5" />,
-    dotColor: "var(--accent-tertiary)",
+    dotColor: "#00D9FF",
   },
   Participation: {
     badge:
       "border-[rgba(var(--accent-secondary-rgb),0.35)] bg-white/[0.05] text-[var(--accent-secondary)]",
     icon: <Sparkles className="h-3.5 w-3.5" />,
-    dotColor: "var(--accent-secondary)",
+    dotColor: "#7865FF",
   },
 };
 
-function shortNodeLabel(title: string): string {
-  if (title.includes("eATM")) return "eATM Tool";
-  if (title.includes("Workshop on \"Cloud") || title.includes("Three Days"))
-    return "BIT Cloud Cert";
-  if (title.includes("Workshop on Cloud")) return "Cloud Workshop";
-  if (title.includes("Career Essentials")) return "MS & LinkedIn AI";
-  if (title.includes("Generative AI")) return "IBM GenAI";
-  if (title.includes("DevOps")) return "DevOps";
-  if (title.includes("Artificial Intelligence")) return "IBM AI";
-  if (title.includes("Financial Literacy")) return "NISM Quiz";
-  if (title.includes("AICTE")) return "AICTE Cert";
-  if (title.includes("Physics")) return "Physics Expo";
-  return title.slice(0, 16);
+// Chronological sort weight (earliest -> latest) so serpentine flow follows exact dates
+const CHRONO_ORDER: Record<string, number> = {
+  "tl-physics": 1, // 2024
+  "tl-nism": 2, // 2026
+  "tl-ibm-ai": 3, // Mar 26, 2026
+  "tl-devops": 4, // Sep 26, 2026
+  "tl-ibm-genai": 5, // Sep 27, 2026
+  "tl-ms-genai": 6, // Sep 28, 2026
+  "tl-cert-cloud-ws": 7, // Sep 28–30, 2026
+  "tl-cloud-ws": 8, // Sep 28–30, 2026
+  "tl-aicte": 9, // Completed
+  "tl-eatm": 10, // Open-Source
+};
+
+function shortNodeTitle(entry: TimelineEntry): string {
+  switch (entry.id) {
+    case "tl-physics":
+      return "Physics Exhibition";
+    case "tl-nism":
+      return "NISM SEBI Quiz";
+    case "tl-ibm-ai":
+      return "IBM Artificial AI";
+    case "tl-devops":
+      return "Intro to DevOps";
+    case "tl-ibm-genai":
+      return "IBM Generative AI";
+    case "tl-ms-genai":
+      return "MS & LinkedIn AI";
+    case "tl-cert-cloud-ws":
+      return "Cloud Security Cert";
+    case "tl-cloud-ws":
+      return "BIT Cloud Workshop";
+    case "tl-aicte":
+      return "AICTE Training";
+    case "tl-eatm":
+      return "eATM Open-Source";
+    default:
+      return entry.title.slice(0, 18);
+  }
 }
 
 /**
- * Filterable Credentials & Milestones vertical timeline with a Pic-2 inspired
- * Glowing Serpentine Circular Node Roadmap + Certificate Preview Explorer Modal.
+ * Section 05: Credentials & Milestones Front Serpentine Roadmap sorted chronologically by date.
+ * Clicking any circular node opens its structured breakdown + respective certificate image modal.
  */
 export function TimelineSection() {
   const [filter, setFilter] = useState<TimelineFilter>("All");
+  const [query, setQuery] = useState("");
   const [selectedEntry, setSelectedEntry] = useState<TimelineEntry | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const filterOptions: TimelineFilter[] = [
     "All",
-    "Internship Task",
     "Certification",
     "Workshop",
+    "Internship Task",
     "Participation",
   ];
 
-  const entries = useMemo(() => {
-    if (filter === "All") return portfolioData.timeline;
-    return portfolioData.timeline.filter((item) => item.kind === filter);
-  }, [filter]);
+  const chronologicalAll = useMemo(
+    () =>
+      [...portfolioData.timeline].sort(
+        (a, b) => (CHRONO_ORDER[a.id] ?? 99) - (CHRONO_ORDER[b.id] ?? 99)
+      ),
+    []
+  );
 
-  const roadmapList = useMemo(() => portfolioData.timeline, []);
+  const entries = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return chronologicalAll.filter((item) => {
+      const kindMatch = filter === "All" || item.kind === filter;
+      if (!kindMatch) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.organization.toLowerCase().includes(q) ||
+        item.date.toLowerCase().includes(q) ||
+        item.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [chronologicalAll, filter, query]);
 
   const counts = useMemo(() => {
     return {
       All: portfolioData.timeline.length,
-      "Internship Task": portfolioData.timeline.filter(
-        (t) => t.kind === "Internship Task"
-      ).length,
       Certification: portfolioData.timeline.filter(
         (t) => t.kind === "Certification"
       ).length,
       Workshop: portfolioData.timeline.filter((t) => t.kind === "Workshop")
         .length,
+      "Internship Task": portfolioData.timeline.filter(
+        (t) => t.kind === "Internship Task"
+      ).length,
       Participation: portfolioData.timeline.filter(
         (t) => t.kind === "Participation"
       ).length,
@@ -111,14 +155,13 @@ export function TimelineSection() {
 
   const cycleMilestone = useCallback(
     (direction: -1 | 1) => {
-      if (!selectedEntry || roadmapList.length === 0) return;
-      const idx = roadmapList.findIndex((item) => item.id === selectedEntry.id);
+      if (!selectedEntry || entries.length === 0) return;
+      const idx = entries.findIndex((item) => item.id === selectedEntry.id);
       if (idx === -1) return;
-      const next =
-        (idx + direction + roadmapList.length) % roadmapList.length;
-      setSelectedEntry(roadmapList[next]);
+      const next = (idx + direction + entries.length) % entries.length;
+      setSelectedEntry(entries[next]);
     },
-    [roadmapList, selectedEntry]
+    [entries, selectedEntry]
   );
 
   useEffect(() => {
@@ -138,77 +181,26 @@ export function TimelineSection() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedEntry, cycleMilestone]);
 
-  // Split roadmap nodes into serpentine rows for desktop S-curve visual (max 4 per row)
-  const firstRow = roadmapList.slice(0, 4);
-  const secondRow = roadmapList.slice(4, 8);
-  const thirdRow = roadmapList.slice(8);
+  // Chunk sorted entries into serpentine rows of 3-4 (up to 4 per row for crisp S-turn flow)
+  const serpentineRows = useMemo(() => {
+    const perRow = entries.length <= 6 ? 3 : 4;
+    const rows: { items: TimelineEntry[]; reverse: boolean }[] = [];
+    for (let i = 0; i < entries.length; i += perRow) {
+      const slice = entries.slice(i, i + perRow);
+      rows.push({
+        items: slice,
+        reverse: rows.length % 2 === 1,
+      });
+    }
+    return rows;
+  }, [entries]);
 
-  const renderCircularNode = (item: TimelineEntry, globalIndex: number) => {
-    const isActive = selectedEntry?.id === item.id;
-    const isViolet = item.kind === "Workshop" || item.kind === "Participation";
-
-    return (
-      <button
-        key={item.id}
-        type="button"
-        onClick={() => setSelectedEntry(item)}
-        className="group relative flex flex-col items-center text-center focus:outline-none"
-      >
-        {/* Outer Glowing Ring Halo (Pic-2 signature circular node) */}
-        <div
-          className={[
-            "relative flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-300 sm:h-16 sm:w-16",
-            isActive
-              ? "scale-110 border-[var(--accent-primary)] bg-[radial-gradient(circle,rgba(0,217,255,0.34),rgba(120,101,255,0.2)_65%,transparent)] shadow-[0_0_32px_rgba(0,217,255,0.75)] ring-4 ring-[rgba(0,217,255,0.22)]"
-              : isViolet
-                ? "border-violet-400/55 bg-[#0D1421]/90 shadow-[0_0_18px_-4px_rgba(120,101,255,0.45)] group-hover:scale-105 group-hover:border-violet-300"
-                : "border-cyan-400/55 bg-[#0D1421]/90 shadow-[0_0_18px_-4px_rgba(0,217,255,0.45)] group-hover:scale-105 group-hover:border-cyan-300",
-          ].join(" ")}
-        >
-          {/* Inner Glossy Ring */}
-          <span
-            className={[
-              "flex h-9 w-9 items-center justify-center rounded-full border font-mono text-xs font-bold transition-colors sm:h-10 sm:w-10",
-              isActive
-                ? "border-white/50 bg-[var(--accent-primary)] text-[#080B12]"
-                : isViolet
-                  ? "border-violet-400/40 bg-violet-500/15 text-violet-200"
-                  : "border-cyan-400/40 bg-cyan-500/15 text-cyan-200",
-            ].join(" ")}
-          >
-            {item.certificateImage || isActive ? (
-              <Check className="h-4 w-4 stroke-[2.75]" />
-            ) : (
-              <span>0{globalIndex + 1}</span>
-            )}
-          </span>
-
-          {/* Pulsing Ring when Active */}
-          {isActive && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-2 animate-pulse rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)]"
-            />
-          )}
-        </div>
-
-        {/* Node Title & Status */}
-        <span
-          className={[
-            "mt-2 max-w-[96px] truncate font-mono text-[10px] font-semibold transition-colors",
-            isActive
-              ? "text-[var(--accent-tertiary)]"
-              : "text-[var(--text-secondary)] group-hover:text-white",
-          ].join(" ")}
-        >
-          {shortNodeLabel(item.title)}
-        </span>
-        <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-subtle)]">
-          {isActive ? "Active" : item.certificateImage ? "Verified" : "Milestone"}
-        </span>
-      </button>
-    );
-  };
+  const activePreviewEntry = useMemo(() => {
+    if (hoveredId) {
+      return entries.find((e) => e.id === hoveredId) ?? entries[0] ?? null;
+    }
+    return selectedEntry ?? entries[entries.length - 1] ?? null;
+  }, [hoveredId, entries, selectedEntry]);
 
   return (
     <section id="experience" className="scroll-mt-24 py-16 sm:py-24">
@@ -219,14 +211,14 @@ export function TimelineSection() {
           <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent-primary)]">
-                05 // Experience &amp; Certifications
+                05 // Chronological Milestone Board
               </p>
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
                 Credentials &amp; Milestones
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
-                Click any credential, workshop, or milestone card to open the
-                interactive Milestone Roadmap &amp; Certificate Viewer.
+                Ordered chronologically by date. Click any glowing circular node
+                to inspect its milestone structure and open the certificate.
               </p>
             </div>
 
@@ -263,143 +255,282 @@ export function TimelineSection() {
           </div>
         </MotionReveal>
 
-        {/* Vertical Timeline */}
-        <div className="relative pl-6 sm:pl-10">
-          {/* Vertical Spine */}
-          <div
-            aria-hidden="true"
-            className="absolute top-2 bottom-2 left-2 w-px sm:left-4"
-            style={{
-              background:
-                "linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary), transparent)",
-            }}
-          />
+        {/* ===================================================================
+            FRONT PHASE: PIC-2 SERPENTINE GLOWING CIRCULAR ROADMAP DASHBOARD
+            =================================================================== */}
+        <MotionReveal delay={0.08}>
+          <div className="nexus-glass-card relative overflow-hidden rounded-3xl border border-[rgba(var(--accent-primary-rgb),0.28)] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9),0_0_45px_-15px_rgba(var(--accent-primary-rgb),0.25)]">
+            {/* Dashboard Top Chrome Bar (Search + Status Pill) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] bg-[#0D1421]/85 px-4 py-3.5 sm:px-6">
+              <div className="flex items-center gap-2.5">
+                <span className="rounded-lg border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.12)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--accent-tertiary)]">
+                  Certification &amp; Workshop Roadmap
+                </span>
+                <span className="hidden font-mono text-[11px] text-[var(--text-subtle)] sm:inline">
+                  2024 → Sept 2026 → Present
+                </span>
+              </div>
 
-          <motion.div
-            key={filter}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-5"
-          >
-            {entries.map((entry) => {
-              const style = KIND_STYLES[entry.kind];
-              const hasCert = Boolean(entry.certificateImage);
-
-              return (
-                <div key={entry.id} className="relative">
-                  {/* Timeline Node Dot */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-7 -left-[21px] h-3 w-3 rounded-full ring-4 ring-[var(--bg-canvas)] sm:-left-[29px]"
-                    style={{
-                      backgroundColor: style.dotColor,
-                      boxShadow: `0 0 14px ${style.dotColor}`,
-                    }}
-                  />
-
-                  <SpotlightCard
-                    className="nexus-glass-card group cursor-pointer p-5 focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-primary-rgb),0.55)] sm:p-6"
-                    tiltMaxDeg={2.5}
-                    onClick={() => setSelectedEntry(entry)}
-                    role="button"
-                    tabIndex={0}
-                    data-cursor="pointer"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setSelectedEntry(entry);
-                      }
-                    }}
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-subtle)]" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Filter by date, issuer, topic..."
+                  aria-label="Search credentials by date or issuer"
+                  className="w-full rounded-full border border-[var(--border-glass)] bg-[#080B12]/80 py-1.5 pr-8 pl-8 font-mono text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setQuery("")}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-muted)] hover:text-white"
                   >
-                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={[
-                              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px]",
-                              style.badge,
-                            ].join(" ")}
-                          >
-                            {style.icon}
-                            <span>{entry.kind}</span>
-                          </span>
-                          <span className="font-mono text-xs text-[var(--text-muted)]">
-                            {entry.organization}
-                          </span>
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Main Dashboard Split: Serpentine Node Track (8 cols) + Telemetry Panel (4 cols) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12">
+              {/* LEFT / MAIN STAGE: Serpentine S-Curve Circular Nodes */}
+              <div className="relative overflow-hidden bg-[#060911]/90 p-5 sm:p-8 lg:col-span-8">
+                <div
+                  aria-hidden="true"
+                  className="bg-engineering-grid pointer-events-none absolute inset-0 opacity-65"
+                />
+
+                {entries.length === 0 ? (
+                  <div className="relative z-10 py-16 text-center">
+                    <p className="font-mono text-sm text-[var(--text-muted)]">
+                      No milestones match &ldquo;{query}&rdquo;.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery("");
+                        setFilter("All");
+                      }}
+                      className="mt-3 rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] px-4 py-1.5 font-mono text-xs text-[var(--accent-primary)]"
+                    >
+                      Reset filters
+                    </button>
+                  </div>
+                ) : (
+                  <div className="relative z-10 space-y-6">
+                    {serpentineRows.map((row, rowIdx) => {
+                      const orderedRowItems = row.reverse
+                        ? [...row.items].reverse()
+                        : row.items;
+                      const hasNextRow = rowIdx < serpentineRows.length - 1;
+
+                      return (
+                        <div key={`row-${rowIdx}`} className="relative">
+                          {/* Row Horizontal Glowing Line */}
+                          <div className="relative grid grid-cols-2 gap-y-6 gap-x-2 sm:grid-cols-4 sm:gap-x-3">
+                            {row.items.length > 1 && (
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-9 right-[14%] left-[14%] hidden h-0.5 sm:block"
+                                style={{
+                                  background: row.reverse
+                                    ? "linear-gradient(270deg, #00D9FF, #7865FF, #00D9FF)"
+                                    : "linear-gradient(90deg, #00D9FF, #7865FF, #00D9FF)",
+                                  boxShadow: "0 0 14px rgba(0, 217, 255, 0.55)",
+                                }}
+                              />
+                            )}
+
+                            {orderedRowItems.map((entry) => {
+                              const hasCert = Boolean(entry.certificateImage);
+                              const isHighlighted =
+                                hoveredId === entry.id ||
+                                selectedEntry?.id === entry.id;
+                              const isViolet =
+                                entry.kind === "Workshop" ||
+                                entry.kind === "Participation";
+
+                              return (
+                                <button
+                                  key={entry.id}
+                                  type="button"
+                                  data-cursor="pointer"
+                                  onMouseEnter={() => setHoveredId(entry.id)}
+                                  onMouseLeave={() => setHoveredId(null)}
+                                  onClick={() => setSelectedEntry(entry)}
+                                  className="group relative z-10 flex flex-col items-center text-center focus:outline-none"
+                                >
+                                  {/* Date Pill Above Node */}
+                                  <span className="mb-2 rounded-full border border-[var(--border-glass)] bg-[#0D1421]/90 px-2 py-0.5 font-mono text-[9px] text-[var(--text-muted)] transition-colors group-hover:border-[rgba(var(--accent-primary-rgb),0.45)] group-hover:text-[var(--accent-tertiary)]">
+                                    {entry.date}
+                                  </span>
+
+                                  {/* Glowing Double-Ring Circular Node (Pic-2 Signature) */}
+                                  <div
+                                    className={[
+                                      "relative flex h-16 w-16 items-center justify-center rounded-full border transition-all duration-300 sm:h-[72px] sm:w-[72px]",
+                                      isHighlighted
+                                        ? "scale-110 border-[#00D9FF] bg-[radial-gradient(circle,rgba(0,217,255,0.34),rgba(120,101,255,0.2)_65%,transparent)] shadow-[0_0_36px_rgba(0,217,255,0.8)] ring-4 ring-[rgba(0,217,255,0.22)]"
+                                        : isViolet
+                                          ? "border-violet-400/55 bg-[#0D1421]/95 shadow-[0_0_20px_-4px_rgba(120,101,255,0.5)] group-hover:scale-105 group-hover:border-violet-300"
+                                          : "border-cyan-400/55 bg-[#0D1421]/95 shadow-[0_0_20px_-4px_rgba(0,217,255,0.5)] group-hover:scale-105 group-hover:border-cyan-300",
+                                    ].join(" ")}
+                                  >
+                                    <span
+                                      className={[
+                                        "flex h-10 w-10 items-center justify-center rounded-full border transition-all sm:h-11 sm:w-11",
+                                        isHighlighted
+                                          ? "border-white/50 bg-[var(--accent-primary)] text-[#080B12]"
+                                          : isViolet
+                                            ? "border-violet-400/45 bg-violet-500/15 text-violet-200"
+                                            : "border-cyan-400/45 bg-cyan-500/15 text-cyan-200",
+                                      ].join(" ")}
+                                    >
+                                      {hasCert ? (
+                                        <Check className="h-5 w-5 stroke-[2.75]" />
+                                      ) : (
+                                        KIND_STYLES[entry.kind].icon
+                                      )}
+                                    </span>
+
+                                    {isHighlighted && (
+                                      <span
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute -inset-2 animate-pulse rounded-full border border-[rgba(0,217,255,0.45)]"
+                                      />
+                                    )}
+                                  </div>
+
+                                  {/* Node Label & Kind */}
+                                  <span className="font-display mt-2.5 max-w-[132px] text-xs font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
+                                    {shortNodeTitle(entry)}
+                                  </span>
+                                  <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--accent-secondary)]">
+                                    {hasCert ? "Verified · View" : entry.kind}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* U-Turn Serpentine Vertical Curve Connector between rows */}
+                          {hasNextRow && (
+                            <div
+                              aria-hidden="true"
+                              className={[
+                                "mt-2 hidden sm:flex",
+                                row.reverse ? "justify-start pl-[11%]" : "justify-end pr-[11%]",
+                              ].join(" ")}
+                            >
+                              <div className="flex flex-col items-center">
+                                <span className="h-2 w-2 rounded-full bg-[#00D9FF] shadow-[0_0_10px_#00D9FF]" />
+                                <div className="h-7 w-0.5 bg-gradient-to-b from-[#00D9FF] to-[#7865FF] shadow-[0_0_12px_rgba(120,101,255,0.75)]" />
+                                <span className="h-2 w-2 rounded-full bg-[#7865FF] shadow-[0_0_10px_#7865FF]" />
+                              </div>
+                            </div>
+                          )}
                         </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
-                        <h3 className="font-display mt-2.5 text-base font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)] sm:text-lg">
-                          {entry.title}
-                        </h3>
-                      </div>
+              {/* RIGHT SIDEBAR: Live Node Inspector + Milestone Telemetry Panels (Pic-2 Right Sidebar) */}
+              <div className="flex flex-col justify-between border-t border-[var(--border-glass)] bg-[#0A0F1A]/95 p-5 lg:col-span-4 lg:border-t-0 lg:border-l">
+                <div className="space-y-4">
+                  {/* Telemetry Bars Card (Real Factual Category Counts) */}
+                  <div className="rounded-2xl border border-[var(--border-glass)] bg-[#0D1421] p-4">
+                    <div className="flex items-center justify-between">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
+                        Verified Summary
+                      </p>
+                      <span className="font-mono text-[10px] text-emerald-400">
+                        {portfolioData.certifications.length} Scanned Certs
+                      </span>
+                    </div>
 
-                      <div className="flex flex-wrap items-center gap-2 self-start">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedEntry(entry);
-                          }}
-                          className={[
-                            "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors",
-                            hasCert
-                              ? "border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] text-[var(--accent-tertiary)] hover:bg-[rgba(var(--accent-primary-rgb),0.24)]"
-                              : "border-[var(--border-glass)] bg-white/[0.04] text-[var(--text-secondary)] hover:border-[rgba(var(--accent-secondary-rgb),0.5)] hover:text-white",
-                          ].join(" ")}
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                          <span>
-                            {hasCert ? "View Certificate" : "View Milestone"}
-                          </span>
-                        </button>
-                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-glass)] bg-black/35 px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
-                          <Calendar className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                          {entry.date}
+                    <div className="mt-3 space-y-2.5">
+                      {(
+                        [
+                          { label: "Certifications", count: counts.Certification, color: "bg-[#00D9FF]" },
+                          { label: "Workshops", count: counts.Workshop, color: "bg-[#7865FF]" },
+                          { label: "Participation", count: counts.Participation, color: "bg-[#B9F5FF]" },
+                          { label: "Internship", count: counts["Internship Task"], color: "bg-emerald-400" },
+                        ] as const
+                      ).map((bar) => (
+                        <div key={bar.label} className="space-y-1">
+                          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-secondary)]">
+                            <span>{bar.label}</span>
+                            <span>{bar.count}</span>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                            <div
+                              className={`h-full rounded-full ${bar.color}`}
+                              style={{
+                                width: `${Math.min(100, (bar.count / counts.All) * 100 * 1.4)}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Active / Hovered Milestone Structure Preview */}
+                  {activePreviewEntry && (
+                    <div className="rounded-2xl border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[#0D1421] p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-secondary)]">
+                          {hoveredId ? "Previewing Node" : "Selected Node"}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--accent-tertiary)]">
+                          <Calendar className="h-3 w-3" />
+                          {activePreviewEntry.date}
                         </span>
                       </div>
+
+                      <h3 className="font-display mt-2 text-sm font-semibold text-white">
+                        {activePreviewEntry.title}
+                      </h3>
+                      <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                        {activePreviewEntry.organization}
+                      </p>
+                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[var(--text-muted)]">
+                        {activePreviewEntry.description}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedEntry(activePreviewEntry)}
+                        className="btn-nexus-primary mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 font-mono text-xs font-semibold"
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                        <span>
+                          {activePreviewEntry.certificateImage
+                            ? "Open Structure & Certificate"
+                            : "Open Milestone Structure"}
+                        </span>
+                      </button>
                     </div>
-
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
-                      {entry.description}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {entry.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-md border border-[var(--border-glass)] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      {entry.verifyUrl && (
-                        <a
-                          href={entry.verifyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent-primary)] underline decoration-[rgba(var(--accent-primary-rgb),0.45)] underline-offset-4 hover:text-[var(--accent-tertiary)]"
-                        >
-                          <ShieldCheck className="h-3.5 w-3.5" />
-                          <span>Verify</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                    </div>
-                  </SpotlightCard>
+                  )}
                 </div>
-              );
-            })}
-          </motion.div>
-        </div>
+
+                <p className="mt-4 font-mono text-[10px] text-[var(--text-subtle)]">
+                  Click any circular node on the roadmap to inspect full details
+                  and high-resolution certificate proof.
+                </p>
+              </div>
+            </div>
+          </div>
+        </MotionReveal>
       </div>
 
       {/* ===================================================================
-          PIC-2 REFERENCE: GLOWING SERPENTINE MILESTONE & CERTIFICATE MODAL
+          CLICK MODAL: STRUCTURE DETAILS + RESPECTIVE CERTIFICATE PREVIEW
           =================================================================== */}
       <AnimatePresence>
         {selectedEntry && (
@@ -422,17 +553,28 @@ export function TimelineSection() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-[rgba(var(--accent-primary-rgb),0.36)] bg-[#080B12]/95 shadow-[0_32px_90px_-16px_rgba(0,0,0,0.95),0_0_50px_-12px_rgba(var(--accent-primary-rgb),0.35)]"
+              className="relative z-10 flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[#080B12]/95 shadow-[0_32px_90px_-16px_rgba(0,0,0,0.95),0_0_50px_-12px_rgba(var(--accent-primary-rgb),0.4)]"
             >
               {/* Modal Top Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] bg-[#0D1421]/85 px-4 py-3.5 sm:px-6">
-                <div>
-                  <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--accent-primary)]">
-                    CREDENTIALS &amp; MILESTONES ROADMAP
-                  </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-glass)] bg-[#0D1421]/85 px-5 py-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={[
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px]",
+                        KIND_STYLES[selectedEntry.kind].badge,
+                      ].join(" ")}
+                    >
+                      {KIND_STYLES[selectedEntry.kind].icon}
+                      <span>{selectedEntry.kind}</span>
+                    </span>
+                    <span className="font-mono text-xs text-[var(--accent-tertiary)]">
+                      {selectedEntry.date}
+                    </span>
+                  </div>
                   <h3
                     id="certificate-modal-title"
-                    className="font-display mt-0.5 text-sm font-bold text-[var(--text-primary)] sm:text-base"
+                    className="font-display mt-1.5 text-base font-bold text-white sm:text-xl"
                   >
                     {selectedEntry.title}
                   </h3>
@@ -459,7 +601,7 @@ export function TimelineSection() {
                   </button>
                   <button
                     type="button"
-                    aria-label="Close milestone roadmap"
+                    aria-label="Close certificate and structure viewer"
                     onClick={() => setSelectedEntry(null)}
                     className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-glass)] bg-white/[0.04] text-[var(--text-secondary)] hover:bg-white/[0.1] hover:text-white"
                   >
@@ -468,160 +610,84 @@ export function TimelineSection() {
                 </div>
               </div>
 
-              {/* Split Content: Left Pic-2 Serpentine Node Path + Right Certificate/Telemetry Stage */}
+              {/* Split Content: Structured Breakdown Left + Respective Certificate Right */}
               <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">
-                {/* LEFT: Glowing Serpentine Circular Node Path (Pic-2 Pattern) */}
-                <div className="relative overflow-y-auto border-b border-[var(--border-glass)] bg-[#060911] p-5 sm:p-6 lg:col-span-6 lg:border-r lg:border-b-0">
-                  <div
-                    aria-hidden="true"
-                    className="bg-engineering-grid pointer-events-none absolute inset-0 opacity-60"
-                  />
+                {/* Left Column: Structured Credential Breakdown */}
+                <div className="space-y-4 overflow-y-auto border-b border-[var(--border-glass)] bg-[#0A0F1A] p-5 lg:col-span-5 lg:border-r lg:border-b-0">
+                  <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421] p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
+                      01 · Issuing Organization
+                    </p>
+                    <p className="font-display mt-1 text-sm font-semibold text-white">
+                      {selectedEntry.organization}
+                    </p>
+                  </div>
 
-                  <div className="relative z-10">
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="rounded-full border border-[var(--border-glass)] bg-[#0D1421] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--accent-tertiary)]">
-                        Interactive Milestone Path
-                      </span>
-                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                        {roadmapList.length} Milestones · Click any node
-                      </span>
-                    </div>
+                  <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421] p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-secondary)]">
+                      02 · Scope &amp; Takeaways
+                    </p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {selectedEntry.description}
+                    </p>
+                  </div>
 
-                    {/* Serpentine S-Curve Connected Nodes */}
-                    <div className="space-y-6">
-                      {/* Row 1 (Left -> Right) */}
-                      <div className="relative flex items-start justify-between gap-2 px-1">
-                        <div
-                          aria-hidden="true"
-                          className="absolute top-7 right-10 left-10 h-0.5 bg-gradient-to-r from-[#00D9FF] via-[#7865FF] to-[#00D9FF]/80 shadow-[0_0_12px_rgba(0,217,255,0.6)] sm:top-8"
-                        />
-                        {firstRow.map((item, i) => (
-                          <div key={item.id} className="relative z-10 flex-1 flex justify-center">
-                            {renderCircularNode(item, i)}
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Serpentine Turn Connector Down-Right -> Row 2 */}
-                      <div className="relative -my-2 flex justify-end pr-8 sm:pr-12">
-                        <div className="h-6 w-0.5 bg-gradient-to-b from-[#00D9FF] to-[#7865FF] shadow-[0_0_10px_rgba(120,101,255,0.75)]" />
-                      </div>
-
-                      {/* Row 2 */}
-                      <div className="relative flex items-start justify-between gap-2 px-1">
-                        <div
-                          aria-hidden="true"
-                          className="absolute top-7 right-10 left-10 h-0.5 bg-gradient-to-r from-[#7865FF] via-[#00D9FF] to-[#7865FF] shadow-[0_0_12px_rgba(120,101,255,0.6)] sm:top-8"
-                        />
-                        {secondRow.map((item, i) => (
-                          <div key={item.id} className="relative z-10 flex-1 flex justify-center">
-                            {renderCircularNode(item, i + 4)}
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Serpentine Turn Connector Down-Left -> Row 3 */}
-                      {thirdRow.length > 0 && (
-                        <>
-                          <div className="relative -my-2 flex justify-start pl-8 sm:pl-12">
-                            <div className="h-6 w-0.5 bg-gradient-to-b from-[#7865FF] to-[#00D9FF] shadow-[0_0_10px_rgba(0,217,255,0.75)]" />
-                          </div>
-
-                          <div className="relative flex items-start justify-around gap-2 px-6">
-                            <div
-                              aria-hidden="true"
-                              className="absolute top-7 right-1/4 left-1/4 h-0.5 bg-gradient-to-r from-[#00D9FF] to-[#7865FF] shadow-[0_0_12px_rgba(0,217,255,0.5)] sm:top-8"
-                            />
-                            {thirdRow.map((item, i) => (
-                              <div key={item.id} className="relative z-10 flex justify-center">
-                                {renderCircularNode(item, i + 8)}
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      )}
+                  <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421] p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-tertiary)]">
+                      03 · Domains &amp; Competencies
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {selectedEntry.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
                   </div>
+
+                  {selectedEntry.credentialId && (
+                    <div className="rounded-xl border border-[rgba(var(--accent-primary-rgb),0.3)] bg-[rgba(var(--accent-primary-rgb),0.08)] p-4">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
+                        Credential ID
+                      </p>
+                      <p className="mt-1 break-all font-mono text-xs text-[var(--text-primary)]">
+                        {selectedEntry.credentialId}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
-                {/* RIGHT: Mini Telemetry Strip + Certificate Image / Milestone Viewer */}
-                <div className="flex flex-col justify-between overflow-y-auto p-5 sm:p-6 lg:col-span-6">
-                  <div>
-                    {/* Mini Telemetry Cards Row (Pic-2 top-right cards) */}
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                      <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421] p-3">
-                        <p className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-subtle)]">
-                          Category
-                        </p>
-                        <p className="mt-1 truncate font-mono text-xs font-semibold text-[var(--accent-primary)]">
-                          {selectedEntry.kind}
-                        </p>
-                      </div>
-                      <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421] p-3">
-                        <p className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-subtle)]">
-                          Timeline Date
-                        </p>
-                        <p className="mt-1 truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
-                          {selectedEntry.date}
-                        </p>
-                      </div>
-                      <div className="rounded-xl border border-[var(--border-glass)] bg-[#0D1421] p-3">
-                        <p className="font-mono text-[9px] uppercase tracking-wider text-[var(--text-subtle)]">
-                          Status
-                        </p>
-                        <p className="mt-1 truncate font-mono text-xs font-semibold text-emerald-400">
-                          {selectedEntry.certificateImage
-                            ? "Certificate Verified"
-                            : "Completed Milestone"}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Main Certificate Scan OR Milestone Dossier */}
-                    <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border-glass)] bg-[#0D1421]/85 p-4">
-                      {selectedEntry.certificateImage ? (
-                        <div className="flex flex-col items-center">
-                          <Image
-                            src={selectedEntry.certificateImage}
-                            alt={selectedEntry.title}
-                            width={1400}
-                            height={1000}
-                            unoptimized
-                            className="h-auto max-h-[42vh] w-auto rounded-lg border border-white/10 object-contain shadow-2xl"
-                          />
-                        </div>
-                      ) : (
-                        <div className="space-y-3 py-4">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.12)] px-3 py-1 font-mono text-[11px] text-[var(--accent-primary)]">
-                            <Sparkles className="h-3.5 w-3.5" />
-                            Verified Engineering Milestone
-                          </span>
-                          <h4 className="font-display text-lg font-semibold text-white">
-                            {selectedEntry.organization}
-                          </h4>
-                          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                            {selectedEntry.description}
-                          </p>
-                        </div>
-                      )}
-
-                      <div className="mt-4 border-t border-[var(--border-glass)] pt-3">
+                {/* Right Column: Respective Certificate Image Preview */}
+                <div className="flex flex-col justify-between overflow-y-auto bg-black/50 p-5 lg:col-span-7">
+                  <div className="flex flex-1 items-center justify-center rounded-2xl border border-[var(--border-glass)] bg-[#060911] p-3 sm:p-5">
+                    {selectedEntry.certificateImage ? (
+                      <Image
+                        src={selectedEntry.certificateImage}
+                        alt={selectedEntry.title}
+                        width={1400}
+                        height={1000}
+                        unoptimized
+                        className="h-auto max-h-[54vh] w-auto rounded-lg border border-white/10 object-contain shadow-2xl"
+                      />
+                    ) : (
+                      <div className="max-w-md space-y-3 py-8 text-center">
+                        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.14)] text-[var(--accent-primary)]">
+                          {KIND_STYLES[selectedEntry.kind].icon}
+                        </span>
+                        <h4 className="font-display text-base font-semibold text-white">
+                          Verified Milestone Entry
+                        </h4>
                         <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                          <strong className="text-[var(--text-primary)]">
-                            {selectedEntry.organization}:
-                          </strong>{" "}
                           {selectedEntry.description}
                         </p>
-                        {selectedEntry.credentialId && (
-                          <p className="mt-1.5 truncate font-mono text-[11px] text-[var(--accent-secondary)]">
-                            Credential ID: {selectedEntry.credentialId}
-                          </p>
-                        )}
                       </div>
-                    </div>
+                    )}
                   </div>
 
-                  {/* Modal Action Footer */}
+                  {/* Modal Footer Controls */}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-4">
                     <div className="flex flex-wrap items-center gap-2.5">
                       {selectedEntry.verifyUrl && (
@@ -629,7 +695,7 @@ export function TimelineSection() {
                           href={selectedEntry.verifyUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-nexus-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+                          className="btn-nexus-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
                         >
                           <ShieldCheck className="h-4 w-4" />
                           <span>Verify Credential</span>
@@ -650,7 +716,7 @@ export function TimelineSection() {
                     </div>
 
                     <span className="font-mono text-[10px] text-[var(--text-subtle)]">
-                      ← / → nodes · Esc to close
+                      Use ← / → keys · Esc to close
                     </span>
                   </div>
                 </div>
