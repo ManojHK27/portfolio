@@ -132,34 +132,31 @@ export function FloatingNavbar({
     <header className="no-print fixed top-4 right-0 left-0 z-40 px-4">
       <nav
         aria-label="Primary navigation"
-        className={[
-          "mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl border px-3 py-2 backdrop-blur-xl transition-all duration-300",
-          scrolled
-            ? "border-[var(--border-glass-hover)] bg-[var(--bg-surface)]/90 shadow-[0_14px_42px_-12px_rgba(0,0,0,0.85)]"
-            : "border-[var(--border-glass)] bg-[var(--bg-surface)]/75",
-        ].join(" ")}
+        className="mx-auto flex max-w-6xl items-center justify-between gap-3"
       >
-        {/* Brand monogram */}
+        {/* Left Zone: Cerbo-style monogram + lowercase wordmark */}
         <button
           type="button"
           onClick={() => scrollToSection("overview")}
-          className="group flex items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors hover:bg-white/[0.04]"
+          className="group flex items-center gap-2.5 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)]/90 px-3 py-1.5 backdrop-blur-xl transition-colors hover:border-[var(--border-glass-hover)]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[linear-gradient(135deg,rgba(var(--accent-primary-rgb),0.22),rgba(var(--accent-tertiary-rgb),0.16))] font-mono text-xs font-bold text-[var(--text-primary)]">
-            {portfolioData.personal.initials}
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-primary)] font-mono text-[11px] font-bold text-white">
+            {portfolioData.personal.initials.toLowerCase()}
           </span>
-          <div className="hidden sm:block">
-            <p className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
-              {portfolioData.personal.displayName}
-            </p>
-            <p className="font-mono text-[10px] text-[var(--text-muted)]">
-              ISE · BIT &apos;28
-            </p>
-          </div>
+          <span className="hidden text-sm font-bold tracking-tight lowercase text-[var(--text-primary)] sm:inline">
+            manoj
+          </span>
         </button>
 
-        {/* Desktop navigation links with animated active indicator pill */}
-        <div className="hidden items-center gap-1 lg:flex">
+        {/* Center Zone: Floating Pill Container holding navigation links */}
+        <div
+          className={[
+            "hidden items-center gap-1 rounded-full border px-2 py-1.5 backdrop-blur-xl transition-all duration-300 lg:flex",
+            scrolled
+              ? "border-[var(--border-glass-hover)] bg-[var(--bg-surface)]/95 shadow-[0_14px_42px_-12px_rgba(0,0,0,0.85)]"
+              : "border-[var(--border-glass)] bg-[var(--bg-surface)]/85",
+          ].join(" ")}
+        >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -168,7 +165,7 @@ export function FloatingNavbar({
                 type="button"
                 onClick={() => scrollToSection(item.id)}
                 className={[
-                  "relative rounded-xl px-3 py-1.5 text-xs font-medium transition-colors",
+                  "relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                   isActive
                     ? "text-[var(--text-primary)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
@@ -178,7 +175,7 @@ export function FloatingNavbar({
                   <motion.span
                     layoutId="active-nav-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-xl border border-[rgba(var(--accent-primary-rgb),0.35)] bg-[linear-gradient(90deg,rgba(var(--accent-primary-rgb),0.18),rgba(var(--accent-secondary-rgb),0.14))]"
+                    className="absolute inset-0 rounded-full border border-[var(--border-glass-hover)] bg-[var(--bg-surface-elevated)]"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -187,8 +184,8 @@ export function FloatingNavbar({
           })}
         </div>
 
-        {/* Right actions: Theme Vibe Switcher + Resume + Command Menu */}
-        <div className="flex items-center gap-2">
+        {/* Right Zone: Theme Vibe Switcher + Outlined Pill CTA (Resume / Command Menu) */}
+        <div className="flex items-center gap-2 rounded-full border border-[var(--border-glass)] bg-[var(--bg-surface)]/90 px-2 py-1.5 backdrop-blur-xl">
           {/* Live Theme Vibe Switcher */}
           <div ref={themeMenuRef} className="relative">
             <MagneticWrap strength={0.22}>

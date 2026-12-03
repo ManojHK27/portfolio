@@ -5,6 +5,7 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  ChevronRight,
   Copy,
   Loader2,
   Mail,
@@ -163,22 +164,32 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
   return (
     <section id="contact" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <MotionReveal>
-          <div className="mb-10">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">
-              04 / Get In Touch
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Let&apos;s Connect
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">
-              Open to software engineering internships, hackathon teams, and
-              open-source collaboration.
-            </p>
-          </div>
-        </MotionReveal>
+        <div className="relative overflow-hidden rounded-3xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-6 sm:p-10 lg:p-12">
+          <div
+            aria-hidden="true"
+            className="bg-cerbo-dots pointer-events-none absolute -top-6 -right-6 h-48 w-64 opacity-45 [mask-image:radial-gradient(closest-side,black,transparent)]"
+          />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <MotionReveal>
+            <div className="mb-10 text-center">
+              <span className="pill-cerbo-eyebrow inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide">
+                <Send className="h-3.5 w-3.5" />
+                04 / Get In Touch
+              </span>
+              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                Ready to{" "}
+                <span className="text-[var(--text-muted)]">
+                  build together?
+                </span>
+              </h2>
+              <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--text-muted)] sm:text-base">
+                Open to software engineering internships, hackathon teams, and
+                full-stack or AI engineering collaborations.
+              </p>
+            </div>
+          </MotionReveal>
+
+          <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Direct Contact Info + One-Click Copy Email */}
           <MotionReveal className="lg:col-span-5" delay={0.05}>
             <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7">
@@ -395,17 +406,19 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-[#0A090D] shadow-[0_0_24px_-4px_rgba(var(--accent-primary-rgb),0.5)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
+                    className="btn-cerbo-primary inline-flex items-center gap-3 rounded-full py-2 pr-2 pl-5 text-sm font-semibold transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-75 disabled:hover:translate-y-0"
                   >
                     {isSubmitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Sending...</span>
+                        <span className="pr-2">Sending...</span>
                       </>
                     ) : (
                       <>
-                        <Send className="h-4 w-4" />
                         <span>Send Message</span>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[var(--accent-primary)]">
+                          <ChevronRight className="h-4 w-4" />
+                        </span>
                       </>
                     )}
                   </button>
@@ -445,6 +458,7 @@ export function ContactSection({ onShowToast }: ContactSectionProps) {
               </form>
             </SpotlightCard>
           </MotionReveal>
+          </div>
         </div>
       </div>
     </section>

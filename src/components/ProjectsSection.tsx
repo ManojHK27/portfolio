@@ -141,22 +141,24 @@ export function ProjectsSection({
     <section id="projects" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <MotionReveal>
-          <div className="mb-6 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">
-                02 / Interactive Project Showcase
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                Featured Engineering Work
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">
-                Filter by category or tech tag, and click any card to inspect its
-                problem/solution breakdown and visual system architecture.
-              </p>
-            </div>
+          <div className="mb-8 text-center">
+            <span className="pill-cerbo-eyebrow inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide">
+              <Layers className="h-3.5 w-3.5" />
+              02 / Engineering Case Studies
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+              Featured{" "}
+              <span className="text-[var(--text-muted)]">
+                engineering work
+              </span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--text-muted)] sm:text-base">
+              Filter by category or tech tag, and inspect each build&apos;s
+              architecture diagram, tradeoffs, and production implementation.
+            </p>
 
-            {/* Category filter tabs + sliding brand gradient pill */}
-            <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-1.5">
+            {/* Cerbo-style centered outlined category filter pills */}
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
               {categories.map((category) => {
                 const isSelected = selectedCategory === category;
                 return (
@@ -165,17 +167,17 @@ export function ProjectsSection({
                     type="button"
                     onClick={() => setSelectedCategory(category)}
                     className={[
-                      "relative rounded-xl px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors",
+                      "relative rounded-full border px-4 py-1.5 font-mono text-xs font-medium transition-colors",
                       isSelected
-                        ? "text-[#0A090D]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
+                        ? "border-transparent text-[var(--text-primary)]"
+                        : "border-[var(--border-glass)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-glass-hover)] hover:text-[var(--text-primary)]",
                     ].join(" ")}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="project-category-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="animate-brand-gradient absolute inset-0 rounded-xl"
+                        className="absolute inset-0 rounded-full border border-[rgba(var(--accent-primary-rgb),0.6)] bg-[var(--bg-surface-elevated)] shadow-[0_0_20px_-6px_rgba(var(--accent-primary-rgb),0.55)]"
                       />
                     )}
                     <span className="relative z-10">{category}</span>
@@ -457,7 +459,7 @@ export function ProjectsSection({
                         className={[
                           "relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors",
                           isTabActive
-                            ? "font-semibold text-[#0A090D]"
+                            ? "font-semibold text-[var(--text-primary)]"
                             : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
                         ].join(" ")}
                       >
@@ -469,7 +471,7 @@ export function ProjectsSection({
                               stiffness: 380,
                               damping: 32,
                             }}
-                            className="animate-brand-gradient absolute inset-0 rounded-lg"
+                            className="absolute inset-0 rounded-lg border border-[rgba(var(--accent-primary-rgb),0.55)] bg-[var(--bg-surface-elevated)] shadow-[0_0_16px_-4px_rgba(var(--accent-primary-rgb),0.45)]"
                           />
                         )}
                         <span className="relative z-10 inline-flex items-center gap-1.5">

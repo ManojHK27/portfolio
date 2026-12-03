@@ -173,7 +173,7 @@ export function InteractiveCursor() {
       >
         <span
           ref={labelRef}
-          className="px-3 font-mono text-[10px] font-bold tracking-wider whitespace-nowrap text-[#0A090D] opacity-0 transition-opacity duration-150"
+          className="px-3 font-mono text-[10px] font-bold tracking-wider whitespace-nowrap text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] opacity-0 transition-opacity duration-150"
         />
       </div>
 

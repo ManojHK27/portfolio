@@ -6,30 +6,30 @@
 }
 
 /* ==========================================================================
-   Theme 1 (Default): Cerbo Volt — Deep Obsidian + Electric Volt-Lime + Indigo
+   Theme 1 (Default): Cerbo Classic — Matte Charcoal + Red-Orange + Cobalt Blue
    ========================================================================== */
 :root,
-[data-theme="cerbo-volt"] {
+[data-theme="cerbo"] {
   color-scheme: dark;
-  --bg-canvas: #08090e;
-  --bg-surface: #10121b;
-  --bg-surface-elevated: #171a26;
-  --border-glass: rgba(241, 245, 255, 0.085);
-  --border-glass-hover: rgba(196, 248, 42, 0.3);
+  --bg-canvas: #141414;
+  --bg-surface: #1c1c1c;
+  --bg-surface-elevated: #222226;
+  --border-glass: #2a2a2e;
+  --border-glass-hover: #3f3f46;
 
-  --accent-primary: #c4f82a;
-  --accent-secondary: #9b8cff;
-  --accent-tertiary: #38bdf8;
-  --accent-tertiary-deep: #0ea5e9;
+  --accent-primary: #ee4524;
+  --accent-secondary: #1b73ff;
+  --accent-tertiary: #00d4ff;
+  --accent-tertiary-deep: #00a8cc;
 
-  --accent-primary-rgb: 196, 248, 42;
-  --accent-secondary-rgb: 155, 140, 255;
-  --accent-tertiary-rgb: 56, 189, 248;
+  --accent-primary-rgb: 238, 69, 36;
+  --accent-secondary-rgb: 27, 115, 255;
+  --accent-tertiary-rgb: 0, 212, 255;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #e2e8f0;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
+  --text-primary: #ffffff;
+  --text-secondary: #e5e5ea;
+  --text-muted: #9a9a9e;
+  --text-subtle: #6e6e73;
 }
 
 /* ==========================================================================
@@ -120,6 +120,34 @@ body {
   color: var(--text-primary);
   overflow-x: hidden;
   transition: background-color 320ms ease, color 320ms ease;
+}
+
+/* Red-orange radial dotted perspective grids (Cerbo hero flanking pattern) */
+.bg-cerbo-dots {
+  background-image: radial-gradient(
+    rgba(var(--accent-primary-rgb), 0.32) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 18px 18px;
+}
+
+/* Primary solid pill button style inspired by Cerbo */
+.btn-cerbo-primary {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  box-shadow: 0 10px 30px -8px rgba(var(--accent-primary-rgb), 0.6);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-cerbo-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 36px -6px rgba(var(--accent-primary-rgb), 0.75);
+}
+
+/* Cerbo section eyebrow pill (Cobalt Blue) */
+.pill-cerbo-eyebrow {
+  background-color: var(--accent-secondary);
+  color: #ffffff;
 }
 
 /* Subtle engineering dot-matrix & warm radial grid backdrop */
@@ -255,15 +283,11 @@ body {
 }
 
 .custom-cursor-ring[data-mode="project"] {
-  width: 112px;
-  height: 30px;
-  border-color: transparent;
-  background: linear-gradient(
-    90deg,
-    var(--accent-primary),
-    var(--accent-secondary)
-  );
-  box-shadow: 0 8px 28px -4px rgba(var(--accent-primary-rgb), 0.7);
+  width: 116px;
+  height: 32px;
+  border-color: rgba(255, 255, 255, 0.24);
+  background: var(--accent-primary);
+  box-shadow: 0 8px 28px -4px rgba(var(--accent-primary-rgb), 0.72);
 }
 
 @keyframes cursor-ripple-pulse {

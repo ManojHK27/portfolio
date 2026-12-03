@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="cerbo-volt"
+      data-theme="cerbo"
       className={`${inter.variable} ${jetbrainsMono.variable} dark scroll-smooth antialiased`}
     >
       <body className="min-h-screen bg-[var(--bg-canvas)] font-sans text-[var(--text-primary)] selection:bg-[rgba(var(--accent-primary-rgb),0.28)] selection:text-[var(--text-primary)]">

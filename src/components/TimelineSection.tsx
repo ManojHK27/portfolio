@@ -132,21 +132,21 @@ export function TimelineSection() {
     <section id="experience" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <MotionReveal>
-          <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-primary)]">
-                03 / Experience, Certifications &amp; Workshops
-              </p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                Credentials &amp; Milestones
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">
-                Click any credential card with a certificate badge to view the
-                certificate and official verification details.
-              </p>
-            </div>
+          <div className="mb-10 text-center">
+            <span className="pill-cerbo-eyebrow inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide">
+              <Award className="h-3.5 w-3.5" />
+              03 / Experience, Certifications &amp; Workshops
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+              Credentials &amp;{" "}
+              <span className="text-[var(--text-muted)]">milestones</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-[var(--text-muted)] sm:text-base">
+              Click any credential card with a certificate badge to view the
+              certificate and official verification details.
+            </p>
 
-            <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-surface)] p-1.5">
+            <div className="mt-7 flex flex-wrap justify-center gap-2">
               {filterOptions.map((option) => {
                 const active = filter === option;
                 return (
@@ -155,14 +155,14 @@ export function TimelineSection() {
                     type="button"
                     onClick={() => setFilter(option)}
                     className={[
-                      "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-mono text-xs transition-colors",
+                      "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors",
                       active
-                        ? "border border-[rgba(var(--accent-primary-rgb),0.45)] bg-[rgba(var(--accent-primary-rgb),0.15)] text-[var(--text-primary)]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
+                        ? "border-[rgba(var(--accent-primary-rgb),0.6)] bg-[var(--bg-surface-elevated)] font-medium text-[var(--text-primary)] shadow-[0_0_20px_-6px_rgba(var(--accent-primary-rgb),0.55)]"
+                        : "border-[var(--border-glass)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-glass-hover)] hover:text-[var(--text-primary)]",
                     ].join(" ")}
                   >
                     <span>{option}</span>
-                    <span className="rounded bg-black/35 px-1.5 py-0.5 text-[10px] text-[var(--accent-secondary)]">
+                    <span className="rounded-full bg-black/40 px-1.5 py-0.5 text-[10px] text-[var(--accent-secondary)]">
                       {counts[option]}
                     </span>
                   </button>
