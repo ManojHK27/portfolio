@@ -44,11 +44,11 @@ const LEARNING_STAGES: RoadmapStage[] = [
   },
   {
     stage: "Stage 04",
-    period: "Sep 2026 · Cloud & DevOps",
-    title: "Cloud Computing, Security & Automated Utilities",
+    period: "Sep–Dec 2026 · Cloud & DevOps",
+    title: "AWS Cloud, Security & Automated Utilities",
     description:
-      "Completed Great Learning's DevOps track and BIT's 3-day Cloud Computing & Security workshop while shipping open-source Python CLI tooling (eATM).",
-    technologies: ["DevOps", "AWS (Learning)", "Git & GitHub", "JSON Logging"],
+      "Completed Simplilearn SkillUP's Getting Started with AWS, Great Learning's DevOps track, and BIT's 3-day Cloud Computing & Security workshop while shipping open-source Python CLI tooling (eATM).",
+    technologies: ["AWS", "DevOps", "Git & GitHub", "JSON Logging"],
     icon: <Cloud className="h-4 w-4 text-[var(--accent-primary)]" />,
   },
   {

@@ -98,7 +98,7 @@ export const portfolioData = {
     linkedinHandle: "linkedin.com/in/manoj-h-k",
     availability: "3rd Year B.E. ISE Student",
     summary:
-      "Motivated Information Science and Engineering student with a strong interest in software development and AI technologies, backed by certifications from IBM SkillsBuild, Microsoft & LinkedIn Learning, and Great Learning, plus hands-on exposure to cloud computing and DevOps. Experience building end-to-end applications in Python, Java, and SQL—from an AI-powered talent recommendation platform to automation utilities and full-stack web applications—with consistent practice in data structures and algorithms on LeetCode. Eager to solve real-world problems and contribute effectively in hackathons and engineering teams.",
+      "Motivated Information Science and Engineering student with a strong interest in software development and AI technologies, backed by certifications from IBM SkillsBuild, Microsoft & LinkedIn Learning, Great Learning, and Simplilearn SkillUP, plus hands-on exposure to cloud computing and DevOps. Experience building end-to-end applications in Python, Java, and SQL—from an AI-powered talent recommendation platform to automation utilities and full-stack web applications—with consistent practice in data structures and algorithms on LeetCode. Eager to solve real-world problems and contribute effectively in hackathons and engineering teams.",
     careerGoals:
       "To become a successful Software Engineer by developing strong technical skills, building innovative real-world applications, and continuously learning emerging technologies.",
     interests: [
@@ -493,6 +493,15 @@ export const portfolioData = {
 
   certifications: [
     {
+      id: "cert-simplilearn-aws",
+      title: "Getting Started with AWS",
+      issuer: "Simplilearn SkillUP",
+      date: "Completed Dec 9, 2026",
+      details: "Cloud Computing & Amazon Web Services (AWS) Fundamentals",
+      certificateImage: "/certificates/simplilearn-aws.jpg",
+      credentialId: "11141749",
+    },
+    {
       id: "cert-cloud-workshop",
       title:
         'Certificate of Participation – Three Days Workshop on "Cloud Computing and Security"',
@@ -573,6 +582,18 @@ export const portfolioData = {
   ] satisfies WorkshopItem[],
 
   timeline: [
+    {
+      id: "tl-simplilearn-aws",
+      kind: "Certification",
+      title: "Getting Started with AWS",
+      organization: "Simplilearn SkillUP",
+      date: "Dec 9, 2026",
+      description:
+        "Completed the online course covering core Amazon Web Services concepts, cloud architecture, and foundational AWS services.",
+      tags: ["AWS", "Cloud Computing", "Simplilearn"],
+      certificateImage: "/certificates/simplilearn-aws.jpg",
+      credentialId: "11141749",
+    },
     {
       id: "tl-eatm",
       kind: "Internship Task",

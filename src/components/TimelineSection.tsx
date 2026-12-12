@@ -64,8 +64,9 @@ const CHRONO_ORDER: Record<string, number> = {
   "tl-ms-genai": 6, // Sep 28, 2026
   "tl-cert-cloud-ws": 7, // Sep 28–30, 2026
   "tl-cloud-ws": 8, // Sep 28–30, 2026
-  "tl-aicte": 9, // Completed
-  "tl-eatm": 10, // Open-Source
+  "tl-simplilearn-aws": 9, // Dec 9, 2026
+  "tl-aicte": 10, // Completed
+  "tl-eatm": 11, // Open-Source
 };
 
 function shortNodeTitle(entry: TimelineEntry): string {
@@ -86,6 +87,8 @@ function shortNodeTitle(entry: TimelineEntry): string {
       return "Cloud Security Cert";
     case "tl-cloud-ws":
       return "BIT Cloud Workshop";
+    case "tl-simplilearn-aws":
+      return "Simplilearn AWS";
     case "tl-aicte":
       return "AICTE Training";
     case "tl-eatm":
