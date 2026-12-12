@@ -22,8 +22,19 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://manoj-hk.vercel.app"),
   title: `${portfolioData.personal.displayName} — NEXUS | Software Development, AI & DevOps Portfolio`,
   description: portfolioData.personal.summary,
+  alternates: {
+    canonical: "https://manoj-hk.vercel.app/",
+  },
+  openGraph: {
+    title: `${portfolioData.personal.displayName} — NEXUS | Software Development, AI & DevOps Portfolio`,
+    description: portfolioData.personal.summary,
+    url: "https://manoj-hk.vercel.app/",
+    siteName: `${portfolioData.personal.displayName} Portfolio`,
+    type: "website",
+  },
   keywords: [
     "Manoj HK",
     "NEXUS Portfolio",
