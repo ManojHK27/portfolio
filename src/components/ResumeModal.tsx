@@ -142,6 +142,19 @@ function ResumeDocumentSheet() {
                   >
                     GitHub
                   </a>
+                  {project.liveUrl && (
+                    <>
+                      <span className="text-slate-400">·</span>
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-blue-700 underline decoration-blue-600/60 underline-offset-2"
+                      >
+                        Live Demo
+                      </a>
+                    </>
+                  )}
                 </div>
               </div>
               <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-700">
@@ -295,7 +308,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                   <button
                     type="button"
                     onClick={handlePrint}
-                    className="animate-brand-gradient inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#0A090D] transition-transform hover:-translate-y-0.5"
+                    className="btn-nexus-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform hover:-translate-y-0.5"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     <span>Print / Save as PDF</span>

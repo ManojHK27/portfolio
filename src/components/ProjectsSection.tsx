@@ -173,6 +173,97 @@ const PROJECT_LAYER_MAP: Record<string, LayerBreakdown> = {
       detail: "Writes validated downloaded images into organized keyword-labeled local folders.",
     },
   },
+  "kinetic-gear-ecommerce": {
+    frontend: {
+      title: "Storefront & Cart UI",
+      stack: ["HTML5", "CSS3", "Responsive Grid"],
+      detail: "48-item hardware catalog across 10 categories with expandable cart drawer.",
+    },
+    backend: {
+      title: "Client E-Commerce Engine",
+      stack: ["JavaScript (ES6+)"],
+      detail: "Handles live product search, category filtering, sorting, and cart updates.",
+      methods: [
+        "renderProductCatalogue()",
+        "filterByCategoryAndSearch()",
+        "sortProductsByPrice()",
+        "addToCartAndUpdateTotal()",
+      ],
+    },
+    database: {
+      title: "Structured Catalogue State",
+      stack: ["Products Array", "Cart State"],
+      detail: "Stores 48 product records, pricing metadata, and dynamic shopping cart items.",
+    },
+  },
+  "skycast-weather-dashboard": {
+    frontend: {
+      title: "Atmospheric Bento & Map UI",
+      stack: ["HTML5", "CSS3", "Leaflet.js"],
+      detail: "Street/Village & Esri Satellite interactive map layers with draggable radar pin.",
+    },
+    backend: {
+      title: "Geospatial & Forecast Logic",
+      stack: ["JavaScript", "REST API"],
+      detail: "Resolves hyper-local villages/cities via autocomplete search and pin reverse geocoding.",
+      methods: [
+        "searchLocationAutocomplete()",
+        "reverseGeocodeCoordinates()",
+        "fetchLiveWeatherForecast()",
+        "switchMapTileLayer()",
+      ],
+    },
+    database: {
+      title: "External Geo & Weather Feeds",
+      stack: ["Open-Source Geo APIs", "Map Tiles"],
+      detail: "Consumes live meteorological telemetry, Carto Voyager tiles, and Esri imagery.",
+    },
+  },
+  "interncircle-todo-list": {
+    frontend: {
+      title: "Task Workspace & Subtask UI",
+      stack: ["HTML5", "CSS3", "Drag & Drop"],
+      detail: "Priority tags, category filters, overdue alerts, and nested checklists.",
+    },
+    backend: {
+      title: "Client Task Workspace Engine",
+      stack: ["Vanilla JavaScript"],
+      detail: "Manages priority filtering, subtasks, analytics counters, and drag-and-drop ordering.",
+      methods: [
+        "createTaskWithMetadata()",
+        "toggleNestedSubtask()",
+        "reorderTasksDragDrop()",
+        "exportWorkspaceJson()",
+      ],
+    },
+    database: {
+      title: "Browser LocalStorage + JSON",
+      stack: ["LocalStorage", "JSON Backup"],
+      detail: "Persists tasks, subtasks, and filters locally with JSON export portability.",
+    },
+  },
+  "interncircle-pricing-cards": {
+    frontend: {
+      title: "3-Tier SaaS Pricing UI",
+      stack: ["HTML5", "CSS3"],
+      detail: "Starter, Pro & Business cards with Popular/Best Value ribbons and hover transitions.",
+    },
+    backend: {
+      title: "Billing Toggle Controller",
+      stack: ["JavaScript", "ARIA Switch"],
+      detail: "Switches Monthly/Yearly rates dynamically while keeping aria-checked accessible.",
+      methods: [
+        "toggleBillingCycle()",
+        "updateTierPricingLabels()",
+        "syncAriaCheckedState()",
+      ],
+    },
+    database: {
+      title: "Tier Pricing Configuration",
+      stack: ["Structured Rate Map"],
+      detail: "Defines monthly and annual pricing schedules cleanly across three tiers.",
+    },
+  },
 };
 
 function getProjectLayerBreakdown(project: ProjectItem): LayerBreakdown {
@@ -230,6 +321,7 @@ export function ProjectsSection({
   const categories: ("All" | ProjectCategory)[] = [
     "All",
     "Full-Stack",
+    "Web App",
     "AI/ML",
     "Systems/DevOps",
     "Desktop Utility",
@@ -519,17 +611,32 @@ export function ProjectsSection({
                           <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-secondary)]">
                             0{index + 1} · {project.projectType}
                           </span>
-                          <a
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label={`Open ${project.shortTitle} on GitHub`}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[rgba(var(--accent-primary-rgb),0.5)] hover:text-[var(--accent-primary)]"
-                          >
-                            <GithubIcon className="h-3 w-3" />
-                            <span>Source</span>
-                          </a>
+                          <div className="flex items-center gap-1.5">
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                aria-label={`Open ${project.shortTitle} live demo`}
+                                className="inline-flex items-center gap-1 rounded-full border border-[rgba(var(--accent-primary-rgb),0.4)] bg-[rgba(var(--accent-primary-rgb),0.12)] px-2.5 py-1 font-mono text-[10px] text-[var(--accent-tertiary)] transition-colors hover:bg-[rgba(var(--accent-primary-rgb),0.22)]"
+                              >
+                                <span>Live</span>
+                                <ArrowUpRight className="h-3 w-3" />
+                              </a>
+                            )}
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`Open ${project.shortTitle} on GitHub`}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[rgba(var(--accent-primary-rgb),0.5)] hover:text-[var(--accent-primary)]"
+                            >
+                              <GithubIcon className="h-3 w-3" />
+                              <span>Source</span>
+                            </a>
+                          </div>
                         </div>
 
                         <h3 className="font-display mt-3 text-lg font-semibold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
@@ -728,11 +835,23 @@ export function ProjectsSection({
                       </div>
                     </div>
 
+                    {activeProject.liveUrl && (
+                      <a
+                        href={activeProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-nexus-primary flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 font-mono text-xs font-semibold"
+                      >
+                        <span>Live Demo</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+
                     <a
                       href={activeProject.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-nexus-primary flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 font-mono text-xs font-semibold"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-glass)] bg-white/[0.04] px-3 py-2 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-primary-rgb),0.45)] hover:text-[var(--accent-primary)]"
                     >
                       <GithubIcon className="h-3.5 w-3.5" />
                       <span>Open GitHub</span>

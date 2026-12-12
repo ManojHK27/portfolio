@@ -55,7 +55,7 @@ export function BentoSkillsSection({
         title: "Programming Languages",
         subtitle: "Core application & algorithmic languages",
         icon: <Code2 className="h-4 w-4 text-[var(--accent-primary)]" />,
-        skills: ["Python", "Java", "SQL", "C"],
+        skills: ["Python", "Java", "JavaScript", "SQL", "C"],
       },
       {
         id: "backend",
@@ -69,7 +69,7 @@ export function BentoSkillsSection({
         title: "Databases & Tooling",
         subtitle: "Relational storage, markup & development tools",
         icon: <Database className="h-4 w-4 text-[var(--accent-tertiary)]" />,
-        skills: ["MySQL", "H2 Database", "HTML", "CSS", "VS Code"],
+        skills: ["MySQL", "H2 Database", "HTML", "CSS", "Leaflet.js", "LocalStorage", "VS Code"],
       },
       {
         id: "cloud-devops",

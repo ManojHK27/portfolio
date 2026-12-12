@@ -1,5 +1,6 @@
 export type ProjectCategory =
   | "Full-Stack"
+  | "Web App"
   | "AI/ML"
   | "Systems/DevOps"
   | "Desktop Utility";
@@ -27,6 +28,7 @@ export interface ProjectItem {
   architecture: ArchitectureNode[];
   githubUrl: string;
   githubLabel: string;
+  liveUrl?: string;
   status: string;
 }
 
@@ -98,7 +100,7 @@ export const portfolioData = {
     linkedinHandle: "linkedin.com/in/manoj-h-k",
     availability: "3rd Year B.E. ISE Student",
     summary:
-      "Motivated Information Science and Engineering student with a strong interest in software development and AI technologies, backed by certifications from IBM SkillsBuild, Microsoft & LinkedIn Learning, Great Learning, and Simplilearn SkillUP, plus hands-on exposure to cloud computing and DevOps. Experience building end-to-end applications in Python, Java, and SQL—from an AI-powered talent recommendation platform to automation utilities and full-stack web applications—with consistent practice in data structures and algorithms on LeetCode. Eager to solve real-world problems and contribute effectively in hackathons and engineering teams.",
+      "Motivated Information Science and Engineering student with a strong interest in software development and AI technologies, backed by certifications from IBM SkillsBuild, Microsoft & LinkedIn Learning, Great Learning, and Simplilearn SkillUP, plus hands-on exposure to cloud computing and DevOps. Experience building end-to-end applications in Python, Java, JavaScript, and SQL—from an AI-powered talent recommendation platform and Spring Boot systems to interactive web applications, geolocation weather dashboards, and automation utilities—with consistent practice in data structures and algorithms on LeetCode.",
     careerGoals:
       "To become a successful Software Engineer by developing strong technical skills, building innovative real-world applications, and continuously learning emerging technologies.",
     interests: [
@@ -143,6 +145,7 @@ export const portfolioData = {
       items: [
         { name: "Python" },
         { name: "Java" },
+        { name: "JavaScript" },
         { name: "SQL" },
         { name: "C" },
       ],
@@ -170,6 +173,8 @@ export const portfolioData = {
         { name: "H2 Database" },
         { name: "HTML" },
         { name: "CSS" },
+        { name: "Leaflet.js" },
+        { name: "LocalStorage" },
         { name: "VS Code" },
       ],
     },
@@ -488,6 +493,234 @@ export const portfolioData = {
       githubUrl: "https://github.com/ManojHK27",
       githubLabel: "github.com/ManojHK27",
       status: "Personal Project",
+    },
+    {
+      id: "kinetic-gear-ecommerce",
+      title: "AETHER // FORGE — Interactive Hardware Storefront",
+      shortTitle: "Kinetic Gear E-Commerce",
+      projectType: "InternCircle Internship Project",
+      categories: ["Web App", "Full-Stack"],
+      techStack: ["HTML", "CSS", "JavaScript"],
+      relatedSkills: [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Problem Solving",
+        "Logical Thinking",
+      ],
+      summary:
+        "48-item interactive hardware & workstation mini e-commerce web app featuring 10 product categories, live search, sorting, and unified cart state.",
+      problem:
+        "Multi-category storefronts require fast client-side filtering, instant cart synchronization, and smooth page scrolling across desktop and mobile viewports.",
+      solution:
+        "Built a pure HTML5, CSS3, and ES6+ Vanilla JavaScript storefront rendering 48 products across 10 categories with live search, price/name sorting, and dynamic cart management.",
+      highlights: [
+        "Dynamic 48-item catalogue rendered across 10 workstation hardware categories.",
+        "Live search filtering, category tabs, and price/name sorting.",
+        "Responsive shopping cart synced smoothly with page scroll and live subtotal updates.",
+      ],
+      architecture: [
+        {
+          id: "kg-ui",
+          layer: "01 · Storefront UI",
+          title: "HTML5 & CSS3 Product Grid",
+          detail: "Responsive 10-category hardware storefront & cart drawer",
+          tone: "cyan",
+        },
+        {
+          id: "kg-js",
+          layer: "02 · Client Logic",
+          title: "Vanilla JS Store Engine",
+          detail: "Handles live search filtering, sorting & cart state transitions",
+          tone: "indigo",
+        },
+        {
+          id: "kg-cart",
+          layer: "03 · Checkout Flow",
+          title: "Dynamic Cart & Totals",
+          detail: "Updates item quantities and live order subtotals cleanly",
+          tone: "emerald",
+        },
+        {
+          id: "kg-data",
+          layer: "04 · Catalogue Data",
+          title: "Structured Products Array",
+          detail: "Maintains 48 hardware SKUs across categories & metadata",
+          tone: "amber",
+        },
+      ],
+      githubUrl: "https://github.com/ManojHK27/kinetic-gear-E-Commerce",
+      githubLabel: "github.com/ManojHK27/kinetic-gear-E-Commerce",
+      liveUrl: "https://kinetic-gear-e-commerce.vercel.app",
+      status: "Live Deployed",
+    },
+    {
+      id: "skycast-weather-dashboard",
+      title: "SkyCast Atmos·Geo — Live Weather & Terrain Dashboard",
+      shortTitle: "SkyCast Weather Dashboard",
+      projectType: "Personal Web Project",
+      categories: ["Web App", "Full-Stack"],
+      techStack: ["HTML", "CSS", "JavaScript", "Leaflet.js"],
+      relatedSkills: [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Leaflet.js",
+        "REST API",
+        "Problem Solving",
+      ],
+      summary:
+        "Responsive Bento-grid live weather and geospatial intelligence dashboard powered by Leaflet.js with interactive Street & Satellite map layers and radar pin lookup.",
+      problem:
+        "Standard city-only weather widgets miss hyper-local towns, villages, and terrain inspection without manual coordinate lookups.",
+      solution:
+        "Built a Bento-grid web application integrating Leaflet.js interactive Street & Esri Satellite layers, keyboard-accessible autocomplete search, and drag-and-drop radar pin reverse geocoding.",
+      highlights: [
+        "Interactive Leaflet.js map switching seamlessly between Street/Village and Satellite layers.",
+        "Click or drag radar pin anywhere globally to resolve hyper-local forecasts.",
+        "Zero-backend client architecture with live search autocomplete and responsive Bento UI.",
+      ],
+      architecture: [
+        {
+          id: "sky-ui",
+          layer: "01 · Frontend Bento",
+          title: "Atmospheric Bento & Map UI",
+          detail: "HTML5/CSS3 Bento layout hosting Leaflet terrain view",
+          tone: "cyan",
+        },
+        {
+          id: "sky-js",
+          layer: "02 · Geo Logic",
+          title: "JavaScript Radar & Search",
+          detail: "Handles autocomplete search and draggable marker events",
+          tone: "indigo",
+        },
+        {
+          id: "sky-api",
+          layer: "03 · Live Feeds",
+          title: "Weather & Geocoding APIs",
+          detail: "Fetches live meteorological conditions and reverse-geocodes pins",
+          tone: "emerald",
+        },
+        {
+          id: "sky-map",
+          layer: "04 · Tile Layers",
+          title: "Leaflet Map Engine",
+          detail: "Renders OSM/Carto Voyager street and Esri satellite imagery",
+          tone: "amber",
+        },
+      ],
+      githubUrl: "https://github.com/ManojHK27/SkyCast-Live-Weather-Dashboard",
+      githubLabel: "github.com/ManojHK27/SkyCast-Live-Weather-Dashboard",
+      liveUrl: "https://skycast-atmos-geo.vercel.app",
+      status: "Live Deployed",
+    },
+    {
+      id: "interncircle-todo-list",
+      title: "TaskFlow Pro — Interactive To-Do Workspace",
+      shortTitle: "InternCircle To-Do List",
+      projectType: "InternCircle Internship Project",
+      categories: ["Web App"],
+      techStack: ["HTML", "CSS", "JavaScript", "LocalStorage"],
+      relatedSkills: [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "LocalStorage",
+        "Logical Thinking",
+      ],
+      summary:
+        "Dependency-free task workspace upgrading classic to-do lists with priority levels, due-date indicators, nested subtasks, drag-and-drop ordering, and LocalStorage persistence.",
+      problem:
+        "Basic browser to-do lists lose state on refresh and lack structured prioritization, subtasks, and portable JSON backups.",
+      solution:
+        "Engineered TaskFlow Pro using Vanilla JavaScript, HTML5, CSS3, and Browser LocalStorage with priority levels, categories, nested checklists, analytics, and JSON export.",
+      highlights: [
+        "Supports Priority Levels (Low, Medium, High), Categories, and Overdue/Due Today tags.",
+        "Includes nested checklists (subtasks), drag-and-drop ordering, and JSON portability.",
+        "Persists full workspace state reliably in Browser LocalStorage with zero external dependencies.",
+      ],
+      architecture: [
+        {
+          id: "todo-ui",
+          layer: "01 · Workspace UI",
+          title: "HTML5 & CSS3 Task Board",
+          detail: "Interactive task cards, nested subtasks & drag-and-drop UI",
+          tone: "cyan",
+        },
+        {
+          id: "todo-js",
+          layer: "02 · State Logic",
+          title: "Vanilla JS Task Manager",
+          detail: "Manages priority filters, due dates, analytics & reordering",
+          tone: "indigo",
+        },
+        {
+          id: "todo-json",
+          layer: "03 · Portability",
+          title: "JSON Export & Import",
+          detail: "Serializes workspace tasks for backup and restore",
+          tone: "emerald",
+        },
+        {
+          id: "todo-db",
+          layer: "04 · Persistence",
+          title: "Browser LocalStorage",
+          detail: "Retains tasks, subtasks, and filters across sessions",
+          tone: "amber",
+        },
+      ],
+      githubUrl: "https://github.com/ManojHK27/InternCircle-ToDo-List",
+      githubLabel: "github.com/ManojHK27/InternCircle-ToDo-List",
+      liveUrl: "https://interncircle-todo-list.vercel.app",
+      status: "Live Deployed",
+    },
+    {
+      id: "interncircle-pricing-cards",
+      title: "SaaS Product Pricing Cards Component",
+      shortTitle: "Product Pricing Cards",
+      projectType: "InternCircle Internship Project",
+      categories: ["Web App"],
+      techStack: ["HTML", "CSS", "JavaScript"],
+      relatedSkills: ["HTML", "CSS", "JavaScript", "Adaptability"],
+      summary:
+        "Responsive three-tier SaaS pricing UI component featuring an accessible Monthly/Yearly billing toggle, Popular/Best Value badges, and smooth hover transitions.",
+      problem:
+        "SaaS pricing pages need clear tier hierarchy, instant billing-cycle price switching, and accessible keyboard/screen-reader switch controls.",
+      solution:
+        "Built a responsive 3-tier pricing layout (Starter, Pro, Business) with dynamic JavaScript monthly/yearly price updates, CSS transform effects, and `aria-checked` accessibility.",
+      highlights: [
+        "Three structured pricing tiers (Starter, Pro, Business) with Popular & Best Value ribbons.",
+        "Accessible JavaScript monthly/yearly toggle updating prices and billing labels dynamically.",
+        "Responsive breakpoints across desktop, tablet, and mobile viewports.",
+      ],
+      architecture: [
+        {
+          id: "prc-ui",
+          layer: "01 · UI Components",
+          title: "Responsive Tier Cards",
+          detail: "HTML5/CSS3 3-column layout with ribbon badges & hover transitions",
+          tone: "cyan",
+        },
+        {
+          id: "prc-js",
+          layer: "02 · Interaction",
+          title: "Billing Toggle Controller",
+          detail: "Updates prices dynamically and maintains aria-checked state",
+          tone: "indigo",
+        },
+        {
+          id: "prc-data",
+          layer: "03 · Config",
+          title: "Tier Pricing Map",
+          detail: "Stores Monthly vs Yearly rates and billing labels cleanly",
+          tone: "emerald",
+        },
+      ],
+      githubUrl: "https://github.com/ManojHK27/InternCircle-Product-Pricing-Cards",
+      githubLabel: "github.com/ManojHK27/InternCircle-Product-Pricing-Cards",
+      liveUrl: "https://interncircle-product-pricing-cards.vercel.app",
+      status: "Live Deployed",
     },
   ] as ProjectItem[],
 
